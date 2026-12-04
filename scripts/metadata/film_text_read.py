@@ -58,7 +58,7 @@ from scripts.run_tiling import index_zip_members
 BAND = 0.12
 OUT_ROOT = ROOT / "_workspace" / "2026-09-25-metadata"
 
-#: 항목 → (정규식, 적중하면 **후보로** 열리는 것)
+#: 항목 → (정규식, 적중하면 후보로 열리는 것)
 PATTERNS: dict[str, tuple[re.Pattern, str]] = {
     "두께": (re.compile(r"(?<![A-Z0-9])(\d{1,3}(?:\.\d)?)\s*(?:T|MM)(?![A-Z])"), "허용치 표의 두께 구간 선택(후보)"),
     "재질기호": (re.compile(r"(?<![A-Z0-9])(S?A\s?\d{3}[A-Z]?|TP\s?\d{3}[A-Z]{0,2}|WP\s?[A-Z]{1,2}\d{0,2}|P\s?\d{1,2}(?![0-9]))"),
@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
             acct["글자_읽힘"] += 1
 
         joined = re.sub(r"\s+", " ", " ".join(f["원문"] for f in found)).upper()
-        this: list[str] = []                                # **이번 장의 적중만** 담는다
+        this: list[str] = []                                # 이번 장의 적중만 담는다
         for item, (pat, _why) in PATTERNS.items():
             m = pat.findall(joined)
             if not m:

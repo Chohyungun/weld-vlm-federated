@@ -53,12 +53,12 @@ def n_boxes(records) -> int:
     return sum(len(r.defects) for r in records)
 
 
-# --------------------------------------------------------------------------------------
+
 # 1단계 — 하한 추론. 임계별 재추론 대신 하한 1회 + 사후 필터.
-# --------------------------------------------------------------------------------------
+
 
 def stage_predict(params, eval_rows, root: Path) -> dict:
-    try:        # 표가 프로파일과 맞지 않으면 멈춘다(49번 §7-4)
+    try:        # 표가 프로파일과 맞지 않으면 멈춘다
         ckpts = checkpoint_paths(params.pilot, profile=params.profile)
     except ValueError as e:
         raise SystemExit(str(e)) from None
@@ -86,9 +86,9 @@ def stage_predict(params, eval_rows, root: Path) -> dict:
     return timing
 
 
-# --------------------------------------------------------------------------------------
+
 # 2단계 — 하한 결과를 65번 산출물(0.25)과 대조. 사후 필터가 재추론과 같은가.
-# --------------------------------------------------------------------------------------
+
 
 def _box_key(record):
     return sorted(
@@ -133,9 +133,9 @@ def verify_parity(params, tags: list[str]) -> dict:
     return report
 
 
-# --------------------------------------------------------------------------------------
+
 # 3단계 — 스윕 + 예측량 정합점
-# --------------------------------------------------------------------------------------
+
 
 def parity_threshold(records, target_boxes: int) -> dict:
     """박스 수가 `target_boxes` 에 가장 가까워지는 임계.
@@ -213,7 +213,7 @@ def main() -> int:
     params.out.mkdir(parents=True, exist_ok=True)
 
     # 모집단은 `load_population` 한 지점에서만 만든다 — 여기서 따로 만들면 정상 이미지
-    # back-fill 이 빠져 스윕만 다른 모집단에서 채점된다(80번 D9 의 재발 경로).
+    # back-fill 이 빠져 스윕만 다른 모집단에서 채점된다.
     pop = load_population(params)
     classes = pop.classes
     ev = pop.rows
@@ -233,11 +233,11 @@ def main() -> int:
         if r.get("checked") and not r["identical"]:
             print(f"[{tag}] 재필터가 65번과 다르다 — {r['n_images_differing']}장")
 
-    # --- 통합형 2칸: 66번 산출물 되읽기. 임계가 없으므로 한 점 -----------------------
+    # 통합형 2칸: 66번 산출물 되읽기. 임계가 없으므로 한 점
     uni: dict[str, dict] = {}
     uni_cells = () if getattr(args, "cells", "all") == "det" else UNI_CELLS
     if not uni_cells:
-        # 검출 선행 구간(본실험 시드 1) — 통합형 두 칸이 아직 없다. **스윕 자체는 성립한다**:
+        # 검출 선행 구간(본실험 시드 1) — 통합형 두 칸이 아직 없다. 스윕 자체는 성립한다:
         # "단일 임계로 결론내지 마라"는 검출 3칸 안에서도 그대로 요구되고, 통합형과의
         # 예측량 정합점·구조 비교 대소만 뒤로 미뤄진다. 빠진 것을 산출물이 말하게 한다.
         print("통합형 두 칸 미채점(--cells det) — 예측량 정합점·구조 비교 대소는 산출하지 않는다")
@@ -255,7 +255,7 @@ def main() -> int:
         print(f"[{cell}] 박스 {uni[cell]['n_boxes']} · miss {m['miss_rate']:.4f} "
               f"· macroF1 {m['macro_f1']:.4f}")
 
-    # --- 분리형 스윕 -----------------------------------------------------------------
+    # 분리형 스윕
     sweep: dict[str, dict] = {}
     parity_points: dict[str, dict] = {}
     for tag in tags:

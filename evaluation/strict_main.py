@@ -372,7 +372,7 @@ def _rule5(reg5, seeds, point, draws, base_draws, support_ok, missing_for, basel
     evidence = {t: _evidence(t, {s: point(t, s, "main") for s in seeds}, seed_mean(t), base_draws, support_ok, alpha)
                 for t in reg5.condition_models}
     present = [t for t in LOCALS if not missing_for((t,))]
-    for t in present:                         # 진단 — 공식 판정에 들지 않는다(07번 §23-2)
+    for t in present:                         # 진단 — 공식 판정에 들지 않는다
         evidence[t] = _evidence(t, {s: point(t, s, "main") for s in seeds}, seed_mean(t), base_draws, support_ok, alpha)
     if len(present) == len(LOCALS):
         per_seed = {}

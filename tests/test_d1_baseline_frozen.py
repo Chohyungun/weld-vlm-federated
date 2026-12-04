@@ -238,9 +238,9 @@ def test_허용치_규칙_모듈을_더하기_전의_값은_그_blob_에서_다�
     assert BEFORE_LIMITS_RULE_FILES[rel] != FROZEN_SHA256[rel]
     assert BEFORE_ROLE_SCRUB.get(rel) != BEFORE_LIMITS_RULE_FILES[rel]      # 앞의 병기와 다른 시점의 값이다
 
-# --------------------------------------------------------------------------------------
+
 # 저장된 1.3 줄의 바이트 되읽기 — 공유 자산이 있을 때만 돈다
-# --------------------------------------------------------------------------------------
+
 
 STORED_V13 = (
     *(f"outputs/pilot_d/{tag}_s20260828.jsonl" for tag in (

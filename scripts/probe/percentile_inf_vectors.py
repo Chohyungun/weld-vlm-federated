@@ -60,7 +60,7 @@ OUTER = "lower_lo_higher_hi"
 #: 끝점이 추첨값 그대로인 방식. 보간 식을 지나지 않는다.
 ORDER_STAT_METHODS: tuple[str, ...] = ("lower", "higher", "nearest", "inverted_cdf", "closest_observation")
 
-# --- 측정 구간의 파일 열기 감시 -----------------------------------------------------------
+# 측정 구간의 파일 열기 감시
 
 
 class _Watch:
@@ -98,7 +98,7 @@ class _Watch:
         return len(cls.opened)
 
 
-# --- 벡터와 끝점 ---------------------------------------------------------------------------
+# 벡터와 끝점
 
 
 def _cell(x: float) -> float | str:
@@ -197,7 +197,7 @@ def _inside(lo: float, hi: float) -> int:
     return math.floor(hi) - math.ceil(lo) + 1
 
 
-# --- 보간 식의 칸 (27번 3-4절 첫 표) --------------------------------------------------------
+# 보간 식의 칸
 
 #: 두 원소 벡터 `[a, b]` 에 `q = 100·t` 를 주면 선형 보간의 아래 이웃이 a, 위 이웃이 b, 가중이 t 다.
 LERP_PAIRS: tuple[tuple[str, float, float], ...] = (
@@ -220,7 +220,7 @@ def measure_lerp() -> list[dict]:
     return out
 
 
-# --- 길이를 훑는다 — 순위 식 · 품음 · 품는 몫 · 무한이 되는 건수 --------------------------
+# 길이를 훑는다 — 순위 식 · 품음 · 품는 몫 · 무한이 되는 건수
 
 
 def _sweep_one(n: int) -> dict[str, set[str]]:
@@ -286,7 +286,7 @@ def measure_sweep() -> dict:
     return {"checks": _SWEEP_CHECKS, "bands": bands}
 
 
-# --- 손 도출과의 대조 -----------------------------------------------------------------------
+# 손 도출과의 대조
 
 #: 27번 3-4절 첫 표. (쌍, 가중 구간) → 도출된 상태. 가중 구간의 이름은 표의 열이다.
 CLAIMS_LERP: tuple[tuple[str, str, str, str], ...] = (
@@ -407,7 +407,7 @@ def compare(lerp: list[dict], run2000: dict) -> list[dict]:
     return rows
 
 
-# --- 조립 -----------------------------------------------------------------------------------
+# 조립
 
 
 def _json_carrier() -> dict:

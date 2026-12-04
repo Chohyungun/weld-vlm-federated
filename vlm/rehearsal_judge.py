@@ -49,7 +49,7 @@ _HEX64 = re.compile(r"[0-9a-f]{64}")
 
 #: 축 배율 카나리아의 소비 계약(외부 검토 §39 · §40 · 후속 확인 §2). 평가 쪽 `evaluation.axis_ratio_canary` 가 모델 묶음마다 내는 꼴이다 —
 #: `{"bundle", "status", "reason", "n_defect_images", "n_pairs", "n_pair_groups", "n_pairs_unusable"}` 의 목록.
-#: 상태는 평가 쪽 프레임 진단의 상수(`evaluation.frame_diag` 의 `PASS` · `FAIL` · `INDETERMINATE`)와 **같은 문자열**이다 — 변환하지 않는다.
+#: 상태는 평가 쪽 프레임 진단의 상수(`evaluation.frame_diag` 의 `PASS` · `FAIL` · `INDETERMINATE`)와 같은 문자열이다 — 변환하지 않는다.
 #: 그 모듈이 있으면 시험이 둘을 맞댄다. 표본 수 넷은 모두 필수이고 bool 이 아닌 0 이상 정수다(0 과 누락을 가른다).
 AXIS_STATUSES = ("통과", "불통과", "판정 불가")
 AXIS_COUNTS = ("n_defect_images", "n_pairs", "n_pair_groups", "n_pairs_unusable")
@@ -272,7 +272,7 @@ def judge(root: Path, *, checkout: Path | None = None, exposure_ledger: Path | N
         "env_same_all_cells": _all(all(v.values()) for v in env_rows.values()),
     }
     verified = set((score.get("bundles") or {}).get("verified") or [])
-    # 축 배율 — 평가 쪽 본채점 산출물의 `canaries.axis_ratio`. **호출의 누락 · 계약에 어긋난 결과와 통계적 판정 불가를 가른다**:
+    # 축 배율 — 평가 쪽 본채점 산출물의 `canaries.axis_ratio`. 호출의 누락 · 계약에 어긋난 결과와 통계적 판정 불가를 가른다:
     # 다섯 모델 묶음 모두의 결과가 계약의 꼴(`axis_ratio_problems`)로 있어야 호출된 것이고, 그 상태가 '판정 불가' 여도 경로가 돈 것이다 —
     # 상태와 표본 수만 싣고 판정하지 않는다(2판 §3 ② 나 · 외부 검토 §39 · §40).
     axis = axis_observation(can, model_stems)

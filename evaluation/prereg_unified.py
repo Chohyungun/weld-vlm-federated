@@ -541,7 +541,7 @@ del _name, _key
 
 
 # ── 허용 어휘 ───────────────────────────────────────────────────────────────
-# 자유 문자열이던 칸 가운데 **계약이 선택지를 적은 것**만 어휘를 둔다. 어휘는 고른 값이 아니라 고를 수 있는 값이다.
+# 자유 문자열이던 칸 가운데 계약이 선택지를 적은 것만 어휘를 둔다. 어휘는 고른 값이 아니라 고를 수 있는 값이다.
 
 PURPOSES = ("main", "rehearsal", "frame_diag", "early_coord_check")
 SPLIT_OF_PURPOSE = {"main": "eval", "rehearsal": "val", "frame_diag": "val", "early_coord_check": "train"}

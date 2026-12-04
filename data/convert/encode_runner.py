@@ -67,7 +67,7 @@ def encode_all(rows, plan_by_id, members, file_names, spec, args) -> int:
 
     zip 은 한 번씩만 연다. 6만 장을 장마다 여닫으면 그 비용이 인코딩보다 커진다.
     """
-    # --manifest-out 을 동결본으로 겨누면 정본이 사라진다. 진입에서 막는다 (80번 G11-1).
+    # --manifest-out 을 동결본으로 겨누면 정본이 사라진다. 진입에서 막는다.
     assert_writable(args.manifest_out, what="--manifest-out 대상")
     args.manifest_out.mkdir(parents=True, exist_ok=True)
     prog_path = args.manifest_out / "encode_progress.jsonl"
@@ -149,7 +149,7 @@ def encode_all(rows, plan_by_id, members, file_names, spec, args) -> int:
 
 
 def build_v1(args, spec, plan_by_id, report) -> int:
-    # 매니페스트·분할 메타를 쓴다. 동결본을 겨누면 여기서 멈춘다 (80번 G11-1).
+    # 매니페스트·분할 메타를 쓴다. 동결본을 겨누면 여기서 멈춘다.
     assert_writable(args.manifest_out, what="--manifest-out 대상")
     """매니페스트 v1 + 최종 분할. **잠그지 않는다.**"""
     from data.invariants import check_invariants
@@ -182,7 +182,7 @@ def build_v1(args, spec, plan_by_id, report) -> int:
                        ("width_px", "Int64"), ("height_px", "Int64")):
         m[col] = m["image_id"].map(lambda i, k=col: prog[i][k]).astype(dtype)
 
-    # 폐기로 묶음에서 빠진 장이 있으므로 크기를 다시 센다. **묶음 자체는 쪼개지 않는다.**
+    # 폐기로 묶음에서 빠진 장이 있으므로 크기를 다시 센다. 묶음 자체는 쪼개지 않는다.
     # 연속 id 한가운데가 빠져도 같은 촬영 묶음인 것은 그대로다. 여기서 쪼개면 한 묶음이
     # 학습과 평가로 갈려 누수가 된다. 묶음은 합쳐질 뿐 쪼개지지 않는다.
     m["group_size"] = m.groupby("group_id")["image_id"].transform("size").astype("Int64")

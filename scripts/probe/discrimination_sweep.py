@@ -64,7 +64,7 @@ def main() -> int:
     from scripts.probe.score_cells import DET_TAGS, load_population, raw_record_path
 
     pop = load_population(params)
-    # 출처 표는 본채점과 **같은 파일**을 읽는다(진단 전체를 다시 돌리지 않는다).
+    # 출처 표는 본채점과 같은 파일을 읽는다(진단 전체를 다시 돌리지 않는다).
     with (params.snapshot / "tiles.csv").open(encoding="utf-8", newline="") as fh:
         prov = {r["image_id"]: r["provenance"] for r in csv.DictReader(fh)}
 
@@ -107,7 +107,7 @@ def main() -> int:
               f"운용 {OPERATING_CONF} Δ {op['delta']:+.4f} · "
               f"최대 {peak['conf']:.2f} Δ {peak['delta']:+.4f}")
 
-    # 임계 독립판은 **본채점과 같은 함수**를 쓴다. 여기서 다시 쓰면 두 산출물이 갈린다.
+    # 임계 독립판은 본채점과 같은 함수를 쓴다. 여기서 다시 쓰면 두 산출물이 갈린다.
     free = score_threshold_free(scores, defect, normal, by_group)
     for tag, v in free["by_cell"].items():
         print(f"    임계 독립 Δ_AUC[{tag}] {v['point']:+.4f} "

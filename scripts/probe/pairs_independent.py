@@ -392,7 +392,7 @@ def verify_contract(manifest_dir: Path) -> dict[str, str]:
     missing = [m for m in REQUIRED_MEMBERS if m not in out]
     if missing:
         raise InputContractError(f"SNAPSHOT.sha256 에 필수 구성원이 없다 — {missing}")
-    # 적힌 지문을 **다시 계산한 값**과 맞댄다. 적힌 문자열끼리만 맞대면 계약서의 지문과 메타의 지문을
+    # 적힌 지문을 다시 계산한 값과 맞댄다. 적힌 문자열끼리만 맞대면 계약서의 지문과 메타의 지문을
     # 같은 오기로 바꿔도 통과한다(검토 E-1). 파일별 해시는 위에서 이미 바이트로 확인했다.
     declared = snapshot_digest(out)
     if declared is not None and declared != recompute_snapshot_digest(out):
@@ -936,7 +936,7 @@ def compare(expected: dict, pairs_dir: Path) -> dict:
                 g_norm = [{"rule_id": x["rule_id"], "clause_id": x["clause_id"], "defect_code": x["defect_code"],
                            "thickness_min": _as_num(x["thickness_min"]), "thickness_max": _as_num(x["thickness_max"])}
                           for x in g_rules]
-                for x in g_rules:  # B 10번 §3 은 소수 둘째 자리 **문자열**이다. 수로 오면 값과 따로 센다
+                for x in g_rules:  # B 10번 §3 은 소수 둘째 자리 문자열이다. 수로 오면 값과 따로 센다
                     notes["candidate_rules.thickness 자료형=" + type(x["thickness_min"]).__name__] += 1
                     if not isinstance(x["thickness_min"], str) or (
                             x["thickness_max"] is not None and not isinstance(x["thickness_max"], str)):
@@ -983,7 +983,7 @@ def compare(expected: dict, pairs_dir: Path) -> dict:
             elif not expected_skip:
                 mism["skipped_count_zero_key_present"] += 1
 
-        if not isinstance(g.get("target_text"), str):  # 문장은 보지 않지만 **필드의 존재**는 본다(검토 12번 I-1)
+        if not isinstance(g.get("target_text"), str):  # 문장은 보지 않지만 필드의 존재는 본다(검토 12번 I-1)
             hit("field_absent:target_text", image_id, got=type(g.get("target_text")).__name__)
         nv = narrative_check(e, g.get("target_text"))
         if expected.get("edition") == "v2":
@@ -1072,7 +1072,7 @@ def compare(expected: dict, pairs_dir: Path) -> dict:
         else:
             meta_note = "PAIRS_META.json 의 counts_by_split 구조를 모른다 — 대조하지 않았다"
             skipped.append("meta.counts_by_split")
-        # 이름 겹침 주의: `SKIP_COUNT_FIELD` 는 레코드에서는 **그 이미지 하나의 수**, 메타에서는 **빌드 총계**다.
+        # 이름 겹침 주의: `SKIP_COUNT_FIELD` 는 레코드에서는 그 이미지 하나의 수, 메타에서는 빌드 총계다.
         # 총계 = Σ(레코드별 값) + 폐기된 이미지 몫. 층을 섞지 않도록 여기서만 메타를 읽는다.
         for key, want in ((SKIP_COUNT_FIELD, sum(r[SKIP_COUNT_FIELD] for r in expected["records"])),
                           (META_SKIP_IN_RECORDS, sum(r[SKIP_COUNT_FIELD] for r in exp_keep.values()))):
@@ -1083,9 +1083,9 @@ def compare(expected: dict, pairs_dir: Path) -> dict:
             elif got_value != want:
                 hit(f"meta:{key}", expected=want, got=got_value)
         # 경로 실재 검사는 겹쳐 두지 않는다 — 같은 술어를 같은 파일시스템에 두 번 실행하면 유도가 늘지 않는다.
-        # 대신 **빌드가 하는 주장**을 내가 따로 센 모집단과 맞댄다. 검사를 끄고 빌드하면 `n` 이 0 이라 여기서 걸린다.
+        # 대신 빌드가 하는 주장을 내가 따로 센 모집단과 맞댄다. 검사를 끄고 빌드하면 `n` 이 0 이라 여기서 걸린다.
         # 검토 §27-19 의 메타 세 변이(입력 digest·검증 주체·허용치 해시)를 이 대조기는 전부 통과시켰다.
-        # 세 값 모두 **내가 따로 읽은 원천**과 맞댈 수 있다 — 빌드의 선언을 빌드의 다른 자리로 확인하지 않는다.
+        # 세 값 모두 내가 따로 읽은 원천과 맞댈 수 있다 — 빌드의 선언을 빌드의 다른 자리로 확인하지 않는다.
         # 적힌 값이지만 `verify_contract()` 가 다시 계산한 값과 같음을 이미 확인했다. 없으면 미대조로 남긴다.
         want_digest = snapshot_digest(expected["contract"])
         declared = meta.get(META_SNAPSHOT)
@@ -1136,7 +1136,7 @@ def compare(expected: dict, pairs_dir: Path) -> dict:
             skipped.append(f"meta.{META_PATHS_CHECKED}")
     else:
         meta_note = "PAIRS_META.json 이 없다 — 분할 축 회계와 기하 무효 총계를 대조하지 않았다(파일럿에는 없다)"
-        # 메타가 없으면 위 블록 전체가 돌지 않는다 — **일곱 축이 미대조다.** 넷만 적으면 보고서가
+        # 메타가 없으면 위 블록 전체가 돌지 않는다 — 일곱 축이 미대조다. 넷만 적으면 보고서가
         # 못 본 범위를 실제보다 좁게 말한다(교차 검수 I-4, 이 저장소가 세 번 낸 "0건의 범위" 와 같은 형태다).
         skipped.extend(["meta.counts_by_split", f"meta.{SKIP_COUNT_FIELD}", f"meta.{META_SKIP_IN_RECORDS}",
                         f"meta.{META_PATHS_CHECKED}", f"meta.{META_SNAPSHOT}.snapshot_digest",
@@ -1324,7 +1324,7 @@ def main(argv: list[str] | None = None) -> int:
         allowed = {a for a in args.allow.split(",") if a}
         blocking = {k: v for k, v in summary["mismatch"].items() if k not in allowed}
         summary["blocking"] = blocking
-        # **"불일치 0" 만으로는 두 가지가 구별되지 않는다** — 전부 보고 같았는지, 볼 수 있는 것만 보고 같았는지.
+        # "불일치 0" 만으로는 두 가지가 구별되지 않는다 — 전부 보고 같았는지, 볼 수 있는 것만 보고 같았는지.
         # `coverage` 가 그것을 가른다. 봉인 조건은 `verdict == "일치"` 이며, 범위가 좁으면 그 이름을 주지 않는다.
         summary["coverage"] = "full" if not summary["not_compared"] else "partial"
         if blocking:
@@ -1336,7 +1336,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             summary["verdict"], code = "일치", EXIT_MATCH
     else:
-        # 대조 대상을 주지 않은 실행이다(기대 레코드만 내는 용도). **대조를 하나도 하지 않았으므로 0 이 아니다.**
+        # 대조 대상을 주지 않은 실행이다(기대 레코드만 내는 용도). 대조를 하나도 하지 않았으므로 0 이 아니다.
         summary.update({"mismatch": {}, "blocking": {}, "not_compared": [NOT_COMPARED_ALL],
                         "coverage": "none", "verdict": "대조하지 않았다 — 기대 레코드만 냈다"})
         code = EXIT_PARTIAL

@@ -71,7 +71,7 @@ def main() -> int:
             for k, v in sorted(fires.items())
         }
 
-    # 4-b. N-crop 안에서 **예측 박스 수가 GT 결함 수를 따라가는가.**
+    # 4-b. N-crop 안에서 예측 박스 수가 GT 결함 수를 따라가는가.
     #      발화율이 같아도 개수가 따라가면 "약하게는 본다"가 되므로, 이 표가 그 여지를 가른다.
     for cell in ("uni_central", "uni_fed", "sep_central"):
         path = OUT / f"{cell}_s{SEED}.jsonl"
@@ -107,7 +107,7 @@ def main() -> int:
         shortcut[split] = {"n": len(sub), "적중": hit, "정확도": round(hit / len(sub), 4)}
     report["출처 지름길 자명 정확도(N-crop=결함 규칙)"] = shortcut
 
-    # 6. 지름길 규칙 자체를 **같은 단일 채점기**로 채점한다.
+    # 6. 지름길 규칙 자체를 같은 단일 채점기로 채점한다.
     #    "N-crop 이면 기공(2011) 하나, 아니면 아무것도 없음" — 이미지를 보지 않는 규칙이다.
     #    통합형 지표가 이 값과 붙으면, 통합형이 낸 것은 학습이 아니라 이 규칙이다.
     from data.label_map import load_label_map

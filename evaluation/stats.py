@@ -52,7 +52,7 @@ class Interval:
 
     def as_dict(self) -> dict:
         if self.rule is not None:
-            # 방식을 준 호출 — 수 칸은 유한일 때만 수이고 상태 칸을 함께 싣는다(07번 §33-3). 표준 JSON 으로 쓸 수 있다
+            # 방식을 준 호출 — 수 칸은 유한일 때만 수이고 상태 칸을 함께 싣는다. 표준 JSON 으로 쓸 수 있다
             finite = isinstance(self.point, float) and np.isfinite(self.point)
             return {"point": self.point if finite else None, "point_state": "finite" if finite else "undefined",
                     **self.rule.as_dict(), "n_resamples": self.n_resamples, "n_clusters": self.n_clusters,
@@ -213,7 +213,7 @@ def tost_equivalence(
     )
 
 
-# --- 시드 분산 진단 ---------------------------------------------------------------
+# 시드 분산 진단
 
 def _c4(n: int) -> float:
     """`E[s] = c4·σ`. n=3 에서 0.8862 — 평균적으로 σ 를 11.4% 과소추정한다."""
@@ -345,9 +345,9 @@ def recovery_denominator_verdict(
     if recovery_ci is not None:
         ci_pass = recovery_ci.half_width <= MAX_RECOVERY_HALF_WIDTH
 
-    # 트립와이어 한 줄의 결과와, 회복률 게재 가부를 **갈라** 낸다.
+    # 트립와이어 한 줄의 결과와, 회복률 게재 가부를 갈라 낸다.
     #   - 트립와이어 불합격 → 게재 불가(False). CI 를 볼 것도 없다.
-    #   - 트립와이어 통과 + CI 없음 → **미판정(None).** 통과가 아니다.
+    #   - 트립와이어 통과 + CI 없음 → 미판정(None). 통과가 아니다.
     #   - 트립와이어 통과 + CI 있음 → CI 반폭 판정이 곧 게재 가부.
     tripwire_only = tripwire
     if not tripwire:

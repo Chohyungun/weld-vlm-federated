@@ -37,7 +37,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 
-# 채점 클래스 4종의 ISO 코드. **채점기 상수를 import 하지 않는다** — 값이 갈리면 대조가
+# 채점 클래스 4종의 ISO 코드. 채점기 상수를 import 하지 않는다 — 값이 갈리면 대조가
 # 그 사실을 드러내야 한다(같은 상수를 공유하면 대조가 자기 자신과의 대조가 된다).
 CLASSES: tuple[str, ...] = ("100", "2011", "401", "301")
 TAGS: tuple[str, ...] = ("sep_local_C1", "sep_local_C2", "sep_local_C3",
@@ -46,9 +46,9 @@ TOL = 1e-6
 """소수 6자리 대조."""
 
 
-# --------------------------------------------------------------------------------------
+
 # 입력 — 전부 직접 읽는다
-# --------------------------------------------------------------------------------------
+
 
 def verify_snapshot(snapshot: Path) -> dict:
     """`SNAPSHOT.sha256` 을 **직접** 대조한다(감사 11 의 봉인 — 누락 방향 D-9).
@@ -114,9 +114,9 @@ def read_bins(snapshot: Path, k: int, eval_ids: set[str]) -> dict[str, int]:
                 if r["image_id"] in eval_ids}
 
 
-# --------------------------------------------------------------------------------------
+
 # 지표 — 순수 파이썬
-# --------------------------------------------------------------------------------------
+
 
 def _macro_f1(pred: dict[str, set[str]], gold: dict[str, set[str]],
               ids: list[str]) -> float | None:
@@ -193,9 +193,9 @@ def stratified(pred: dict[str, set[str]], gold: dict[str, set[str]],
     }
 
 
-# --------------------------------------------------------------------------------------
+
 # 대조
-# --------------------------------------------------------------------------------------
+
 
 def _cmp(name: str, mine: float, theirs: float | None, rows: list[dict]) -> bool:
     ok = theirs is not None and abs(mine - theirs) <= TOL

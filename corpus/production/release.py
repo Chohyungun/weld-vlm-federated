@@ -102,9 +102,9 @@ def _hex(value: Any) -> bool:
     return isinstance(value, str) and bool(_HEX64.fullmatch(value))
 
 
-# ------------------------------------------------------------------------------------------
+
 # 행 검사 — 학습기(train._validate_row)가 받는 꼴 + 출처
-# ------------------------------------------------------------------------------------------
+
 def _blocks(message: dict, rid: str, *, allow_image: bool) -> tuple[list[str], list[str]]:
     content = message.get("content")
     _need(isinstance(content, list) and bool(content), "row_messages", f"{rid}: content 블록이 없다")
@@ -233,9 +233,9 @@ def render_messages(task: dict, generated_text: str) -> list[dict]:
             {"role": "assistant", "content": [{"type": "text", "text": qa["answer"].strip()}]}]
 
 
-# ------------------------------------------------------------------------------------------
+
 # 집계 · 증빙
-# ------------------------------------------------------------------------------------------
+
 def check_judge_identity(audit: dict) -> dict:
     """R-1 — AUDIT `judge_identity` 의 꼴과 신원 근거. 판정 모델(`model`)을 돌려준다(행 대조의 기준)."""
     ji = audit.get("judge_identity")
@@ -429,9 +429,9 @@ def _check_all(audit: dict, dataset_path: Path, review: dict, rights: dict) -> t
     return dataset_sha, rows, texts
 
 
-# ------------------------------------------------------------------------------------------
+
 # 실행 디렉터리 대조 — release_run 만
-# ------------------------------------------------------------------------------------------
+
 def _reread_judge_source(run_dir: Path, config: dict, judge_source: dict, pins: dict) -> dict:
     """판정 객체의 `judge_dir` 를 판정 신원 읽기(`infer.read_judge_source`)로 다시 읽는다 — 샤드 바이트 · 신원 ·
     생성 샤드 목록 · 실제 판정 모델은 그 읽기가 검사한다. 경로는 신원이 아니라 찾는 자리다(B 05i I-1, 05h 6-2 R-3b)."""
@@ -679,9 +679,9 @@ def check_against_run(audit: dict, audit_dir: Path, rows: list[dict], texts: lis
         _need(verdict == prov["judge"]["verdict"], "judge_mismatch", f"{rid}: 행의 판정이 판정 샤드와 다르다")
 
 
-# ------------------------------------------------------------------------------------------
+
 # 발행 · 검증
-# ------------------------------------------------------------------------------------------
+
 def release_run(audit_dir, review_path, rights_path, output_dir, *, judge_source: dict | None = None,
                 allowed_judge_sources: tuple[str, ...] = ("separate",), expected_judge_identity_sha256: str | None = None,
                 expected_probe_approval_sha256: str | None = None) -> dict:

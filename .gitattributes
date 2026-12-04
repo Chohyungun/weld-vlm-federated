@@ -25,3 +25,6 @@ corpus/generate/cycle_pilot/_phi_report.json          -text
 corpus/generate/cycle_pilot/cycle_corpus_report.json  -text
 corpus/generate/cycle_pilot/judge_agreement.json      -text
 corpus/generate/cycle_pilot_v2/cycle_corpus_report.json -text
+
+# Windows launchers keep their committed CRLF bytes.
+scripts/windows/*.cmd -text

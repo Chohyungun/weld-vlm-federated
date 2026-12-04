@@ -30,7 +30,7 @@ from fl.atomic_log import AtomicLog, RoundTimer, new_run_id, policy_stamp
 from fl.round_wiring import (ALL_CELLS, CANONICAL_KEYS_KEY, FED_CELLS,
                              SMOKE_CELL, finalize_accounting,
                              make_round_recorder)
-from fl.strategy import ARRAYS_KEY, WeldFedAvg
+from fl.strategy import WeldFedAvg
 
 __all__ = ["run_pilot_fed", "PILOT_CFG", "FED_CELLS", "SMOKE_CELL",
            "SMOKE_BACKEND", "DEFAULT_BACKEND", "ray_startup_env"]
@@ -42,8 +42,8 @@ PILOT_CFG: dict[str, Any] = {}
 
 server_app = ServerApp()
 
-#: 클라이언트는 **등록 디스패처 그대로**다(`fl/client_app.py`). 여기 지역 사본이 있던
-#: 시절, 등록된 앱(client_det)은 죽어 있는데 도는 앱은 여기라 아무도 몰랐다(85번 ⑤).
+#: 클라이언트는 등록 디스패처 그대로다(`fl/client_app.py`). 여기 지역 사본이 있던
+#: 시절, 등록된 앱(client_det)은 죽어 있는데 도는 앱은 여기라 아무도 몰랐다.
 #: 두 진입점이 같은 객체를 타야 한쪽에서만 죽는 배선이 원리적으로 없다.
 from fl.client_app import app as client_app  # noqa: E402  (ServerApp 정의 뒤 의도적 배치)
 
@@ -198,12 +198,12 @@ def _cell_train_config(cell: str, cfg: dict[str, Any], out_dir: Path) -> dict[st
 #: 에서 7.7GB 를 쓰므로 두 클라이언트를 동시에 올릴 수 없다.
 DEFAULT_BACKEND = {"client_resources": {"num_cpus": 2, "num_gpus": 1.0}}
 
-#: CI 스모크 백엔드 — **GPU 를 요구하지 않고 Ray 의 발자국도 묶는다.**
-#:
+#: CI 스모크 백엔드 — GPU 를 요구하지 않고 Ray 의 발자국도 묶는다.
+
 #: 배선만 보는 시험이 GPU 자원을 잡으면 (가) CPU 전용 러너에서 아예 못 돌고 (나) 같은
 #: 기계에서 도는 학습과 경합해 굶는다. 실제로 게이트 학습과 겹쳐 10분 넘게 굶었다.
-#:
-#: 더해 **부하 상태에서 Ray 기동 자체가 실패한다.** 머지 게이트에서 raylet 기동이
+
+#: 더해 부하 상태에서 Ray 기동 자체가 실패한다. 머지 게이트에서 raylet 기동이
 #: GCS overloaded 로 타임아웃 나 스모크가 죽었다 — 그때 이 기계는 §4-6 파일럿이 GPU 와
 #: CPU 를 물고 있었다. 배선을 보는 시험이 부하에 흔들리면 게이트가 불안정해지므로
 #: Ray 가 띄우는 워커 수를 묶고(`num_cpus`) 대시보드·드라이버 로깅을 끈다.

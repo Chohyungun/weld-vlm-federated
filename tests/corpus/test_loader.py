@@ -22,9 +22,9 @@ from tests.corpus.conftest import csv_row
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-# ---------------------------------------------------------------------------
+
 # T01 — 필수 컬럼·타입·enum 위반 행 → 예외 + 행 번호 (오염 CSV 의 조용한 통과 차단)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t01_missing_column_rejected(load):  # T01
@@ -58,9 +58,9 @@ def test_t01_second_row_number_reported(load):  # T01
     assert ei.value.row_numbers == [3]
 
 
-# ---------------------------------------------------------------------------
+
 # T02 — thickness_min ≥ max 거부 (구간 뒤집힘)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t02_interval_equal_rejected(load):  # T02
@@ -75,9 +75,9 @@ def test_t02_interval_inverted_rejected(load):  # T02
         load([csv_row(thickness_min="30", thickness_max="25")])
 
 
-# ---------------------------------------------------------------------------
+
 # T03 — 구간 겹침·틈 주입 → 거부 / 정상 → 통과 (limit_type 별 그룹)
-# ---------------------------------------------------------------------------
+
 
 
 def _interval_rows(pairs, **common):
@@ -121,9 +121,9 @@ def test_t03_infinite_interval_before_next_is_overlap(load):  # T03
     assert any(v.check == "V3" for v in ei.value.violations)
 
 
-# ---------------------------------------------------------------------------
+
 # T04 — 단조성 위반 주입 → 경보 (동일 스킴, 명시 평가 지점. 예외 아님)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t04_monotonicity_violation_warns_not_raises(load):  # T04
@@ -168,9 +168,9 @@ def test_t04_other_scheme_not_compared(load):  # T04 (동일 스킴 한정)
     assert load(rows).v4_warnings == ()
 
 
-# ---------------------------------------------------------------------------
+
 # T05 — 단위-유형 교차 위반 → 예외, ㎜·전각 정규화
-# ---------------------------------------------------------------------------
+
 
 
 def test_t05_diameter_with_percent_rejected(load):  # T05
@@ -200,9 +200,9 @@ def test_t05_fullwidth_digits_and_percent_normalized(load):  # T05 (전각 → �
     assert table.rows[1].unit is Unit.PERCENT
 
 
-# ---------------------------------------------------------------------------
+
 # T06 — none_permitted·prop 행에 limit_value 기재 → 예외 (파생값 중복 기재 차단)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t06_none_permitted_with_value_rejected(load):  # T06
@@ -238,9 +238,9 @@ def test_t06_valid_shapes_pass(load):  # T06 (규칙별 정상형)
     assert len(load(rows).rows) == 4
 
 
-# ---------------------------------------------------------------------------
+
 # 로더 소관 보충 — V5 · V6 · V8 · V9 · V10 · pilot · fail-closed
-# ---------------------------------------------------------------------------
+
 
 
 def test_v5_paid_source_rejected_even_in_pilot(load):
@@ -403,9 +403,9 @@ def test_for_inspection_rejects_all_as_query():
         table.for_inspection("ALL")
 
 
-# ---------------------------------------------------------------------------
+
 # 검사 방법 축 (게이트 #13, 스펙 v1.3 §1-2 5a) — V1·V3·V6 전파
-# ---------------------------------------------------------------------------
+
 
 
 def test_inspection_method_column_required(load):

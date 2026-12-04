@@ -136,7 +136,7 @@ def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--purpose", required=True, choices=("main", "rehearsal", "frame_diag", "early_coord_check"))
     ap.add_argument("--check-step", type=int, default=None)
-    # 점검 export 의 비용 가드(11번 §5 · §119 I-08) — 모델을 올리기 전에 `쓴 시간 + 예상` 을 규칙의 상한과 맞댄다
+    # 점검 export 의 비용 가드 — 모델을 올리기 전에 `쓴 시간 + 예상` 을 규칙의 상한과 맞댄다
     ap.add_argument("--spent-hours", type=float, default=None)
     ap.add_argument("--next-hours", type=float, default=None)
     ap.add_argument("--max-hours", type=float, default=None)

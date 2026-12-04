@@ -41,12 +41,12 @@ from vlm.schedule import LRF, cosine_lr, global_step
 from vlm.seams import check_seam
 
 MODEL_ID = "Qwen/Qwen3.5-0.8B"
-#: 프롬프트는 다섯 칸 공통 고정 항목이라 **한 글자도 달라선 안 된다**(개발규약 3-3).
+#: 프롬프트는 다섯 칸 공통 고정 항목이라 한 글자도 달라선 안 된다(개발규약 3-3).
 #: 그래서 좌표 문장을 고칠 때 v1 을 덮어쓰지 않고 새 파일을 만들었다 — v1 로 돈 파일럿
 #: 산출물과 v2 로 돌 본실험을 `prompt_sha256` 으로 구분할 수 있어야 한다.
 PROMPT_PATH = Path("vlm/prompts/unified_v2_absorig.txt")
 PAIRS_PATH = Path("data/processed/pairs_pilot_v1/pairs.jsonl")
-#: **ABS_ORIG** — 카나리아-1 실측(75번 §5)에서 0.8B·4B 두 모델이 판별 가능한 3장 전부에서
+#: ABS_ORIG — 카나리아-1 실측에서 0.8B·4B 두 모델이 판별 가능한 3장 전부에서
 #: 절대 원본 픽셀로 답했다. 총괄 판정 1(2026-09-02)로 전환 확정. 개발규약 3-8("학습 타깃은
 #: 채택 모델의 네이티브 좌표계를 따른다")의 이행이며, 라벨측 왕복 IoU 손실도 사라진다
 #: (NORM_1000 은 실페어 4,560 박스에서 median 0.98119·IoU<0.95 가 379건, ABS_ORIG 는 전부 1.0).
@@ -66,13 +66,13 @@ QUANT_4BIT = (("load_in_4bit", True), ("bnb_4bit_quant_type", "nf4"), ("bnb_4bit
 WARMUP_STEPS = 0
 #: 언어부 linear 접미사 — 실물 named_modules 덤프에서 확정(2026-08-31 프로브).
 #: SSM/linear-attention 프로젝션(in_proj_*, out_proj)을 포함한다. 'all-linear' 금지.
-#: 재개 신원에 싣는 **정책의 판**. 값이 바뀌면 다른 프로토콜이므로 문자열도 함께 바꾼다.
+#: 재개 신원에 싣는 정책의 판. 값이 바뀌면 다른 프로토콜이므로 문자열도 함께 바꾼다.
 #: 셔플은 `random.Random(f"{derive_seed(base, r, c)}:{ep}")` 이고, 덧셈 파생과 구분된다.
 SHUFFLE_POLICY = "str-seed-v1"
-#: 채팅 템플릿 인자의 기본값. **원본은 이 객체 하나다** — 학습 렌더 · 생성 접두 · 접두 지문의 모든
+#: 채팅 템플릿 인자의 기본값. 원본은 이 객체 하나다 — 학습 렌더 · 생성 접두 · 접두 지문의 모든
 #: `apply_chat_template` 호출이 이 인자를 그대로 받는다(리허설 2판 §2-5 의 대응 표). 본실험은 설정의
 #: `uni_chat_template_kwargs` 를 넘기고, 넘기지 않으면 이 값이다. 미지정에 기대지 않는다 — 기본값이
-#: 모델마다 반대다(11번 §1).
+#: 모델마다 반대다.
 DEFAULT_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {"enable_thinking": False}
 
 
@@ -308,7 +308,7 @@ def _load_model(model_id: str | None = None, *, init_seed: int = DEFAULT_INIT_SE
     from peft import LoraConfig, get_peft_model
 
     mid = model_id or MODEL_ID
-    # 프로세서는 **등록된 설정으로** 연다(`min/max_pixels` 등). 기본값으로 열면 export 가 등록값으로 연
+    # 프로세서는 등록된 설정으로 연다(`min/max_pixels` 등). 기본값으로 열면 export 가 등록값으로 연
     # 프로세서와 입력 크기가 갈릴 수 있다(리허설 2판 §0-1 · 조건 ② 다). 모델 판도 인자로 고정한다.
     proc = AutoProcessor.from_pretrained(mid, revision=revision, **dict(processor_kwargs or {}))
     q = dict(QUANT_4BIT)
@@ -334,7 +334,7 @@ def _load_model(model_id: str | None = None, *, init_seed: int = DEFAULT_INIT_SE
     return model, proc
 
 
-#: 승인된 실제 모델 적재기 — **import 시점에 잡아 둔 참조**다(리허설 2판 §1-4). 모듈 속성
+#: 승인된 실제 모델 적재기 — import 시점에 잡아 둔 참조다(리허설 2판 §1-4). 모듈 속성
 #: `_load_model` 을 바꿔 끼워도 이 튜플은 원래 함수를 가리킨다.
 _APPROVED_MODEL_LOADERS: tuple = (_load_model,)
 
@@ -431,11 +431,11 @@ def _encode(proc, row: dict, prompt: str, *, chat_template_kwargs: Mapping[str, 
     kwargs = _template_kwargs(chat_template_kwargs)
     user = {"role": "user", "content": [{"type": "image", "image": img},
                                         {"type": "text", "text": prompt}]}
-    # `enable_thinking=False` 를 **두 호출에 모두 명시한다.** 미지정에 기대면 안 된다 —
+    # `enable_thinking=False` 를 두 호출에 모두 명시한다. 미지정에 기대면 안 된다 —
     # 템플릿의 기본값이 모델마다 반대다(0.8B·2B 는 비생각, 4B 는 생각). 아래 감독 마스킹이
-    # `prompt_len` **길이로** 자르므로, 생성 접두가 학습 렌더의 토큰 접두가 아니면 경계가
-    # 밀린다. 실제로 4B 에서 감독이 두 토큰 밀려 시작했다(11번 §1). 채팅 템플릿 모드는
-    # 다섯 조건 공통 고정 항목이다(개발규약 3-3). 두 호출이 **같은 인자 객체**를 받는다 — 원본은 하나다.
+    # `prompt_len` 길이로 자르므로, 생성 접두가 학습 렌더의 토큰 접두가 아니면 경계가
+    # 밀린다. 실제로 4B 에서 감독이 두 토큰 밀려 시작했다. 채팅 템플릿 모드는
+    # 다섯 조건 공통 고정 항목이다(개발규약 3-3). 두 호출이 같은 인자 객체를 받는다 — 원본은 하나다.
     full = proc.apply_chat_template(
         [user, {"role": "assistant", "content": [{"type": "text", "text": target}]}],
         tokenize=True, return_dict=True, return_tensors="pt",
@@ -592,10 +592,10 @@ def train_rounds(
     """
     # 레시피 — 모델을 올리기 전에 계약 해시를 낸다(모르는 레시피는 여기서 `ValueError`).
     contract_sha = target_contract_sha256(recipe)
-    # 이음새 — 모델 적재기를 **부르기 전에** 목적과 맞댄다(리허설 2판 §1-4 의 순서 3). 본실험에
+    # 이음새 — 모델 적재기를 부르기 전에 목적과 맞댄다(리허설 2판 §1-4 의 순서 3). 본실험에
     # 대역이 오면 여기서 멈추고 대역은 한 번도 불리지 않는다.
     loader, impl_ids = resolve_model_loader(model_loader, purpose=purpose, standin_allowed=standin_allowed)
-    # 조기 좌표 점검의 멈춤은 그 목적에서만 — 본실험 · 리허설 · 진단에 점검 step 이 오면 모델을 올리기 전에 멈춘다(11번 T3).
+    # 조기 좌표 점검의 멈춤은 그 목적에서만 — 본실험 · 리허설 · 진단에 점검 step 이 오면 모델을 올리기 전에 멈춘다.
     if check_stop is not None and purpose != "early_coord_check":
         raise ValueError(f"점검 step 멈춤은 early_coord_check 목적에서만 켠다 — purpose={purpose!r}")
     if purpose == "early_coord_check":
@@ -606,8 +606,8 @@ def train_rounds(
 
     from peft import get_peft_model_state_dict, set_peft_model_state_dict
 
-    # 체크리스트 18 — 게이트를 **실제로 부른다.** 통합형은 Ultralytics 를 안 쓰므로
-    # cudnn 결정론에 대응물이 없었다(80번 D13). 실효값은 metrics 에 실려 나간다.
+    # 체크리스트 18 — 게이트를 실제로 부른다. 통합형은 Ultralytics 를 안 쓰므로
+    # cudnn 결정론에 대응물이 없었다. 실효값은 metrics 에 실려 나간다.
     from fl.run_gates import apply_run_gates, fingerprint_for_cell
 
     gates = apply_run_gates(
@@ -632,8 +632,8 @@ def train_rounds(
     adapter_sd = get_peft_model_state_dict(model)
     keys = adapter_keys or serialize.canonical_keys(adapter_sd)
 
-    # 주입 **전** 초기 어댑터 증빙. 세 클라이언트가 같은 A 로 출발했음을 사후에 대조하는
-    # 근거이며, 검출 칸의 `injection_digest` 와 같은 역할이다(74번 감사 C-1).
+    # 주입 전 초기 어댑터 증빙. 세 클라이언트가 같은 A 로 출발했음을 사후에 대조하는
+    # 근거이며, 검출 칸의 `injection_digest` 와 같은 역할이다.
     from vlm.init_adapter import adapter_proof
 
     init_proof = adapter_proof(serialize.state_dict_to_ndarrays(adapter_sd, keys), keys)
@@ -669,12 +669,12 @@ def train_rounds(
     t0 = time.perf_counter()
 
     # -- 재개 --------------------------------------------------------------
-    # ⑥ 는 10.2시간, 본실험은 칸당 수 주짜리 **단일 런**이다. 검출보다 재개가 더 절실하다.
+    # ⑥ 는 10.2시간, 본실험은 칸당 수 주짜리 단일 런이다. 검출보다 재개가 더 절실하다.
     # 통합형의 셔플 순열은 `(seed, epoch)` 만의 함수여서 난수 이력에 걸려 있지 않고, 누적
     # 경계도 `(j+1) % GRAD_ACCUM` 이라 epoch 안에서 닫힌다. 프레임워크 지역 변수에 걸린
     # 상태도 없다. 이 성질은 파생을 문자열 시드로 바꾼 뒤에도 그대로다.
-    #
-    # **이것만으로 "정확히 이어진다" 고 쓰지 않는다.** 순열이 재현된다는 것과 전체 학습이
+
+    # 이것만으로 "정확히 이어진다" 고 쓰지 않는다. 순열이 재현된다는 것과 전체 학습이
     # 수치적으로 동치라는 것은 다른 주장이다 — 옵티마이저·스케줄 상태의 복원, 누적 gradient,
     # 커널 비결정성이 모두 걸린다. 4B 전 구간 등가는 아직 시험되지 않았다(0.8B 범위만 봤다).
     # 등가 시험의 정의와 남은 범위는 미니스펙의 재개 절에 있다.
@@ -709,23 +709,23 @@ def train_rounds(
         # 전이다.** 정책 판을 신원에 넣은 것이 그 차단을 정책에까지 넓힌다.
         state = latest_resume(resume_dir, identity=ident)
         if state is not None:
-            # 필드 누락도 **적용 전에** 본다. 이전 판은 `apply_resume` 뒤에 검사해서,
+            # 필드 누락도 적용 전에 본다. 이전 판은 `apply_resume` 뒤에 검사해서,
             # 거부할 상태의 가중치가 이미 모델에 얹힌 다음 죽었다.
             if "supervised_tokens" not in state.payload:
                 # 기본값 0 으로 접으면 안 된다(85번 ① 부수 결함). 판정 2 에서 이 값이
-                # **FedAvg 가중**이 됐으므로, 구판 체크포인트로 재개하면 재개 이전 구간의
+                # FedAvg 가중이 됐으므로, 구판 체크포인트로 재개하면 재개 이전 구간의
                 # 토큰이 통째로 빠진 가중이 조용히 전송된다. 시끄럽게 죽는 쪽이 맞다.
                 raise RuntimeError(
                     "재개 체크포인트에 supervised_tokens 가 없다 — 판정 2(토큰 가중) 이전 "
                     "판으로 만든 상태다. 이 상태로 이어 가면 가중이 과소 전송된다. "
                     "체크포인트를 지우고 라운드를 처음부터 돌려라."
                 )
-        # 이음매 — **신원 대조를 지난 뒤 · 상태를 적용하기 전**(리허설 2판 §2-6). 훅이 올린 예외는 적용 전에 멈춘다.
+        # 이음매 — 신원 대조를 지난 뒤 · 상태를 적용하기 전(리허설 2판 §2-6). 훅이 올린 예외는 적용 전에 멈춘다.
         if on_identity_ok is not None:
             on_identity_ok(int(state.next_epoch) if state is not None else 0,
                            None if state is None else state.payload, asdict(ident))
         if state is not None:
-            # 적용 **직전**에 한 줄을 stderr 로 찍는다. 적용 뒤에 찍으면 적용 중에 죽은 실행이 흔적을 남기지 않는다.
+            # 적용 직전에 한 줄을 stderr 로 찍는다. 적용 뒤에 찍으면 적용 중에 죽은 실행이 흔적을 남기지 않는다.
             print(f"[resume] {resume_dir}: epoch {state.epoch_done} 까지의 상태를 적용한다 → "
                   f"epoch {state.next_epoch} 부터 이어 간다", file=sys.stderr, flush=True)
             view = _AdapterTrainerView(model, opt)
@@ -747,8 +747,8 @@ def train_rounds(
         # 재개 경로가 꺼져 있으면 대조할 재개 신원이 없다 — 같은 자리(적재 뒤 · 학습 전)에서 부른다.
         on_identity_ok(0, None, asdict(ident))
 
-    # -- 조기 좌표 점검의 epoch 중간 재개(11번 §3-2) ------------------------------
-    # 적용 **전에** 신원 · 착수 고정 · 파일 지문 · 등록 step 목록을 맞댄다(`vlm.ecc.load_step_state`). 순열 지문은 그 epoch 의
+    # -- 조기 좌표 점검의 epoch 중간 재개 ------------------------------
+    # 적용 전에 신원 · 착수 고정 · 파일 지문 · 등록 step 목록을 맞댄다(`vlm.ecc.load_step_state`). 순열 지문은 그 epoch 의
     # 순열을 만든 뒤 맞댄다(아래 루프). 수치 궤적의 동치는 주장하지 않는다 — 표본 순서 · 학습량 · 비용만 같아야 한다.
     ecc_state = None
     if check_stop is not None and check_stop.resume_from is not None:
@@ -779,7 +779,7 @@ def train_rounds(
     lr_trace: list[tuple[int, float]] = []
 
     epochs_done = int(start_ep)          # 이 라운드에서 완료한 epoch 누적 수(재개분 포함)
-    # 점검 step 의 meta 에 실을, 학습이 실제로 쓴 값 — 학습 설정 원문의 대조 칸(12번 §7-1)과 같다.
+    # 점검 step 의 meta 에 실을, 학습이 실제로 쓴 값 — 학습 설정 원문의 대조 칸과 같다.
     ecc_view = None if check_stop is None else {
         "processor_config_sha256": proc_sha, "prompt_sha256": prompt_sha256, "template_mode": template_mode_of(kwargs),
         "coord_cfg_hash": coord_cfg_hash(cfg_coord), "target_contract_sha256": contract_sha,
@@ -791,7 +791,7 @@ def train_rounds(
         # 그중 하나는 세 시드가 함께 쓴다. 겹침이 조건마다 달라서(중앙·로컬만 겹치고 연합은
         # 라운드 오프셋이 갈라 준다) 시드 간 산포가 비대칭으로 잡히고, 그 산포가 회복률 분모의
         # 표준편차로 들어가 채택 관문을 헐겁게 만든다.
-        #
+
         # `random.seed(str)` 은 내부에서 sha512 를 거치므로 이것이 `(시드, epoch)` 의 해시이고
         # `PYTHONHASHSEED` 에 의존하지 않는다(시험으로 고정). `seed` 는 이미
         # `derive_seed(base_seed, round_idx, client_idx)` 를 지난 값이다.
@@ -816,7 +816,7 @@ def train_rounds(
                                               chat_template_kwargs=kwargs, coord_cfg=cfg_coord, recipe=recipe)
             grid_by_row[idx] = _grid_key(enc)
             enc = {k: (v.to(dev) if hasattr(v, "to") else v) for k, v in enc.items()}
-            # `model(**enc, labels=...)` 는 HF 내부의 **평균** loss 를 계산한다 — 판정 2
+            # `model(enc, labels=...)` 는 HF 내부의 평균** loss 를 계산한다 — 판정 2
             # (토큰 총합 분모)의 우회 채널이다. AST 시험은 명시적 `labels=` 만 잡으므로
             # dict 로 스며드는 경로는 여기서 막는다(85번 ⑧).
             assert "labels" not in enc, "labels 가 모델 입력에 스며들면 HF 평균 loss 가 돈다"
@@ -830,10 +830,10 @@ def train_rounds(
             # 남긴 로짓 j 는 절대 위치 T-n_keep+j 를 예측하므로 타깃은 그 다음 토큰이다.
             tgt = labels[:, 1:] if n_keep == 0 else labels[:, -(n_keep - 1):]
 
-            # 판정 2 — **토큰 균일**. `ce_sum` 을 나누지 않고 누적하고, 창이 닫힐 때
+            # 판정 2 — 토큰 균일. `ce_sum` 을 나누지 않고 누적하고, 창이 닫힐 때
             # 기울기를 창 토큰 총합으로 한 번 나눈다. 샘플마다 나누면 목적함수가
             # 샘플 균일이 되고, 감독 길이가 19~947 로 49.8배 퍼져 있어 짧은 답(결함 0건)이
-            # 토큰당 6.13배 무거워진다(80번 C1).
+            # 토큰당 6.13배 무거워진다.
             ce, n_tok = supervised_ce_sum(logits, tgt)
             ce.backward()
             acc.add(n_tok)
@@ -864,7 +864,7 @@ def train_rounds(
         if log_cb:
             log_cb(ep, mean_ce, steps, time.perf_counter() - t0)
         if ledger_cb is not None:
-            # 원장 행의 값. 체크포인트 **전에** 쓴다 — 그 사이에 죽으면 다음 프로세스가 이 epoch 를 다시 돌아
+            # 원장 행의 값. 체크포인트 전에 쓴다 — 그 사이에 죽으면 다음 프로세스가 이 epoch 를 다시 돌아
             # 같은 행이 둘이 되고, 이음매 행 뒤의 것이 앞의 것을 대체한다(리허설 2판 §2-6 의 겹친 행).
             ledger_cb({
                 "epoch": int(ep),
@@ -879,7 +879,7 @@ def train_rounds(
                 "wall_s": float(time.perf_counter() - t0),
             })
         if ckpt is not None:
-            # `epoch=ep, start_epoch=0` 이라 저장되는 값이 곧 **누적치**다 —
+            # `epoch=ep, start_epoch=0` 이라 저장되는 값이 곧 누적치다 —
             # epochs_ran_in_round = ep+1, optimizer_steps = steps.
             ckpt.step_counter = _StepView(steps)
             # 통째로 바꾸지 않고 합친다 — 호출부가 싣는 값(신원 해시 · 프로세스 시각)이 지워지지 않게 한다.
@@ -900,7 +900,7 @@ def train_rounds(
 
     final_sd = get_peft_model_state_dict(model)
     arrays = serialize.state_dict_to_ndarrays(final_sd, keys)
-    # 회계에 실리는 값은 **실측**이어야 한다. `epochs_ran`·`optimizer`·`lr` 을 호출부에서
+    # 회계에 실리는 값은 실측이어야 한다. `epochs_ran`·`optimizer`·`lr` 을 호출부에서
     # 상수로 재구성하던 것이 74번 감사 P9 의 절반이다 — 여기서 실물을 읽어 넘긴다.
     opt_group = opt.param_groups[0]
     metrics = {
@@ -913,7 +913,7 @@ def train_rounds(
         "seed": seed,
         # -- 실측 회계 --------------------------------------------------------
         # epoch 루프 안에서 센 값이다. `epochs` 인자를 되돌려 주면 "예산을 다 돌았다"가
-        # 아니라 "예산을 다 돌았다고 적었다"가 되어 검사가 공허해진다(74번 P9).
+        # 아니라 "예산을 다 돌았다고 적었다"가 되어 검사가 공허해진다.
         "epochs_ran": int(epochs_done),
         "epochs_this_process": int(epochs_done - start_ep),
         "resumed_from_epoch": int(start_ep) if start_ep else None,

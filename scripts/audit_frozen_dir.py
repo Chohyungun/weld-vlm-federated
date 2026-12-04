@@ -39,7 +39,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 V1 = REPO_ROOT / "data/interim/manifest_v1"
 ATTIC = V1 / "attic"
 
-#: 격리 대상. 동결본과 **다른 분할**을 담은 완전한 매니페스트와 그 분할 메타다.
+#: 격리 대상. 동결본과 다른 분할을 담은 완전한 매니페스트와 그 분할 메타다.
 QUARANTINE = (
     "manifest_e3.csv",
     "manifest_pre_e3.csv",
@@ -102,7 +102,7 @@ def main() -> int:
     contract = read_contract(V1 / "SNAPSHOT.sha256")
     print(f"동결 계약 {len(contract)}파일 · {V1}")
 
-    # --- 1. 정본 재검증 ---
+    # 1. 정본 재검증
     ok = True
     digests = {}
     for name, expect in contract.items():
@@ -115,7 +115,7 @@ def main() -> int:
         print("  !! 동결 정본이 바뀌었다. 여기서 멈춘다 — 다른 무엇보다 먼저 볼 일이다")
         return 1
 
-    # --- 2. 계약 밖 파일 ---
+    # 2. 계약 밖 파일
     present = {p.name for p in V1.iterdir() if p.is_file()}
     outside = sorted(present - set(contract) - {"SNAPSHOT.sha256"})
     still_loose = [n for n in QUARANTINE if n in present]
@@ -128,7 +128,7 @@ def main() -> int:
     attic_present = sorted(p.name for p in ATTIC.iterdir() if p.is_file()) if ATTIC.is_dir() else []
     print(f"attic/ {len(attic_present)}개: {attic_present}")
 
-    # --- 3. 경쟁 매니페스트 대조 ---
+    # 3. 경쟁 매니페스트 대조
     ref = pd.read_csv(V1 / "manifest.csv", dtype=str, keep_default_na=False)
     cmp_out = {}
     print("\n경쟁 매니페스트 대조 (정본 대비)")
@@ -145,13 +145,13 @@ def main() -> int:
               f"client 차이 {d.get('client_differs', 0):,} · eval {d.get('eval_n', 0):,} · "
               f"C1 비중 {d.get('c1_share_of_steel')}")
 
-    # --- 분할 메타 대조 ---
+    # 분할 메타 대조
     caps = yaml.safe_load((V1 / "data_capabilities.yaml").read_text(encoding="utf-8"))
     frozen_split = caps.get("split_meta", {})
     meta_out: dict[str, object] = {"frozen_data_capabilities": frozen_split}
     print(f"\n동결 분할 메타 (정본) {frozen_split}")
-    # 갈리는 값은 **`dirichlet` 안**에 있다. 최상위 키만 비교하면 폐기본까지 "일치"로
-    # 나온다 — 그러면 이 감사가 잡으라는 것을 못 잡는다(80번 E21).
+    # 갈리는 값은 `dirichlet` 안에 있다. 최상위 키만 비교하면 폐기본까지 "일치"로
+    # 나온다 — 그러면 이 감사가 잡으라는 것을 못 잡는다.
     fz_dir = frozen_split.get("dirichlet", {})
     for name in ("split_meta.json", "split_meta_e3.json"):
         p = ATTIC / name if (ATTIC / name).exists() else V1 / name

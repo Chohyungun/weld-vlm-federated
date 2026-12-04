@@ -49,7 +49,7 @@ from evaluation.params import add_common_args, params_from_args
 BOX_NDIGITS = 2
 SCORE_NDIGITS = 4
 
-#: 표본 추출 시드. 값 자체는 임의지만 **고정**이라 재실행이 같은 표본을 본다.
+#: 표본 추출 시드. 값 자체는 임의지만 고정이라 재실행이 같은 표본을 본다.
 SAMPLE_SEED = 20260908
 
 #: 칸 → C 가 낸 가중치 상대경로. `_export_targets` 와 같은 자리를 본다.

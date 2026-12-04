@@ -123,7 +123,7 @@ def main() -> int:
     gold_pairs, gold_skipped = build_gold_pairs(entries, contexts, gt_codes)
     print(f"정답 조항 쌍 {len(gold_pairs)}건 · 조회 실패 {gold_skipped}", flush=True)
 
-    # ---------------- 주 실행: 사전등록 그대로 -------------------------------------
+    # 주 실행: 사전등록 그대로
     main_run: dict[str, dict] = {}
     for cell in CELLS:
         path = OUT / f"{cell}_s{SEED}.jsonl"
@@ -178,7 +178,7 @@ def main() -> int:
         print(f"주 실행만 저장: {dest}", flush=True)
         return 0
 
-    # ---------------- 생성부 시운전: 검색이 걸리는 입력으로만 ------------------------
+    # 생성부 시운전: 검색이 걸리는 입력으로만
     queries = queries_from_gold_rows(gold_rows, n=cfg.trial_n_queries, seed=cfg.trial_seed)
     if cfg.judge_checkpoint is None:
         print("judge.checkpoint 미기재 — configs/rag.yaml 을 먼저 채운다")

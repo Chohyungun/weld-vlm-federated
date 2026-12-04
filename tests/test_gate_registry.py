@@ -14,9 +14,9 @@ import pytest
 
 from evaluation.gates import REGISTRY, GateContext, run_scoring_gates
 
-# --------------------------------------------------------------------------------------
+
 # 레지스트리 자체가 무이빨이 되지 않게
-# --------------------------------------------------------------------------------------
+
 
 def test_every_registered_gate_is_evaluated() -> None:
     """등록된 게이트가 **전부** 돈다. 골라 부르면 여기서 깨진다."""
@@ -55,9 +55,9 @@ def test_skipped_is_distinguished_from_passed() -> None:
         assert "skipped" in r
 
 
-# --------------------------------------------------------------------------------------
+
 # 이빨 시험 — 실패해야 하는 입력에서 실패하는가
-# --------------------------------------------------------------------------------------
+
 
 def test_cloud_logging_gate_has_teeth_for_mlflow() -> None:
     """**`MLFLOW_` 가 빠져 있던 것이 D12 다.** 이 프로젝트의 추적기가 그것이다."""
@@ -156,9 +156,9 @@ def test_recovery_gate_has_teeth_with_seed_sd() -> None:
     assert g2["passed"] is True
 
 
-# --------------------------------------------------------------------------------------
+
 # 차단과 기록의 구분
-# --------------------------------------------------------------------------------------
+
 
 def test_non_blocking_failure_does_not_block() -> None:
     """`gate_status: 판정_대기` 인 게이트는 재고 기록하되 차단하지 않는다."""
@@ -189,9 +189,9 @@ def test_duplicate_registration_is_refused() -> None:
         register("no_cloud_logging")(lambda ctx: None)
 
 
-# --------------------------------------------------------------------------------------
+
 # stratified_scoring — 판정 6 이행 담보 (13번 D-1). 층화 블록이 같은 산출물 안에 있는가
-# --------------------------------------------------------------------------------------
+
 
 def _strata(lift: float = 0.0, lift_w: float = 0.0, *, cells=("a", "b"),
             with_shortcut: bool = True, k: int = 64) -> dict:
@@ -246,9 +246,9 @@ def test_stratified_gate_has_teeth() -> None:
     assert blocked({"stratified": _strata(lift_w=-1e-6)})
 
 
-# --------------------------------------------------------------------------------------
+
 # sweep_curve_recorded — 곡선 병기 담보 (판정 1 · 22번 §1-2)
-# --------------------------------------------------------------------------------------
+
 
 def _curve(grid=(0.01, 0.25, 0.5), tags=("sep_central", "sep_fed"), missing=(),
            drop_point=False) -> dict:
@@ -303,9 +303,9 @@ def test_curve_gate_has_teeth() -> None:
     assert blocked({"curve": _curve(), "threshold_independent": _indep(pct=None)})
 
 
-# --------------------------------------------------------------------------------------
+
 # p9_source_separation — 출처별 분리 보고 필수화 (판정 2 · 22번 §2-2-2)
-# --------------------------------------------------------------------------------------
+
 
 def _p9(equivalent=False, client="C1", drop=None) -> dict:
     row = {
@@ -355,13 +355,13 @@ def test_p9_gate_has_teeth() -> None:
     assert blocked({"p9": _p9(), "shortcut_footnote": _note(lines=())})
 
 
-# --------------------------------------------------------------------------------------
+
 # macro_ap_baseline_paired — 대조선 병기 담보 (판정 22번 §6-2-1)
-#
+
 # **통과선 게이트가 아니다.** 판정 §6-2-6 은 `content_free_gate`(칸이 대조선을 넘어야 한다)
 # 를 AP 축으로 넓히는 것을 금했다. 여기서 보는 것은 값이 나란히 실렸는가뿐이고, 그 구분이
 # 흐려지면 철회된 전제가 코드로 되살아난다. 아래 시험이 그 구분을 고정한다.
-# --------------------------------------------------------------------------------------
+
 
 _POLICY = {"confirmed_headline": ["map_50"], "demoted": ["macro_ap"]}
 

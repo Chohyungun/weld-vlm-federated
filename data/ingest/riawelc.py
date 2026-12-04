@@ -46,7 +46,7 @@ from data.label_map import LabelMap
 
 IMAGE_SUFFIXES = (".png", ".bmp", ".jpg", ".jpeg", ".tif", ".tiff")
 
-#: 저자 제공 분할 디렉터리. **분할 정보로 쓰지 않는다** — 클래스 탐색에서 건너뛰기 위한 목록.
+#: 저자 제공 분할 디렉터리. 분할 정보로 쓰지 않는다 — 클래스 탐색에서 건너뛰기 위한 목록.
 AUTHOR_SPLIT_DIRS = frozenset({"training", "validation", "testing", "train", "val", "test"})
 
 #: `{모원본}_[행][열]{...}.png` — 접두사가 모원본 식별자다.

@@ -266,7 +266,7 @@ def test_formatted_report_marks_a_loser():
 
 
 # --- 원자 로그 스키마 확장 내성 (16번 B 검수 — 과제 2) -------------------------------
-#
+
 # B(검증 로더 워커 제거)가 착지하며 ④ 원자 로그에 `val_loader_workers` 지표 행을
 # 더한다(라운드당 27→30행, 시드 1 원장은 없음). 이 파서는 `metric_name` 으로 고르므로 새 행이
 # 궤적 점이나 통신량 누적에 섞이면 안 된다 — 통신량은 (라운드, 클라이언트)당 한 번만 센다.
@@ -299,7 +299,7 @@ def test_val_loader_workers_flag_is_readable_per_client():
 
 
 # --- 원자 로그 v3(R 착지, 13 지표) 내성 (19번 R 검수 — 과제 1(d)) ---------------------------------
-#
+
 # R 착지 뒤 ④ 클라이언트 행은 13 지표(v2 + amp·cudnn_deterministic·cudnn_benchmark·batch)다.
 # 이 파서는 `metric_name` 으로 고르므로 어떤 버전의 접두가 섞여도 궤적·통신량 누적이 같아야 한다.
 

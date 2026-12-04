@@ -61,9 +61,9 @@ class PrepareRefused(ValueError):
         super().__init__(f"{code}: {message}")
 
 
-# ------------------------------------------------------------------------------------------
+
 # 입력 검사
-# ------------------------------------------------------------------------------------------
+
 def _sha_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
@@ -179,9 +179,9 @@ def select_source_passages(pointer_path: Path, text_path, expected_sha256: str |
     return passages, summary
 
 
-# ------------------------------------------------------------------------------------------
+
 # 작업 행
-# ------------------------------------------------------------------------------------------
+
 def _label_names() -> dict[str, str]:
     from data.label_map import load_label_map
 
@@ -301,9 +301,9 @@ def _source_split(passages: list[dict]) -> tuple[dict[str, str], dict]:
     return split, info
 
 
-# ------------------------------------------------------------------------------------------
+
 # 본체
-# ------------------------------------------------------------------------------------------
+
 def prepare_run(pairs_path, source_bank_path, config: dict, run_dir, *, source_text_path=None, source_registry_path=None,
                 source_rights_path=None, source_review_path=None, repo_root=None) -> dict:
     """새 디렉터리 `run_dir` 에 `tasks.jsonl` · `RUN.json` 을 쓴다. 반환은 RUN.json 의 요약.

@@ -65,9 +65,9 @@ AREA_RANGE_ALL = (0.0, 1e10)
 """#12 — 'all' 면적 범위. 여기 밖의 정답·미매칭 검출은 무시 대상이지만 실데이터에는 없어야 한다(단언)."""
 
 
-# ======================================================================================
+
 # 알고리즘 — 모드 공통
-# ======================================================================================
+
 
 @dataclass(frozen=True)
 class Map50Result:
@@ -256,9 +256,9 @@ def _assert_area_all(d_boxes: np.ndarray, g_boxes: np.ndarray, img: str, cls: st
                 raise ValueError(f"{img} {cls}: 'all' 면적 범위 밖 {name} 박스 — 무시 규칙이 필요하다(이 구현 밖)")
 
 
-# ======================================================================================
+
 # S 모드 — 공유 입력
-# ======================================================================================
+
 
 def map50_shared(gold_xywh: GoldMap, pred_xywh: PredMap, classes: Sequence[str]) -> Map50Result:
     """기존 채점 입력(`read_records`·`read_gold`·`to_coco_xywh` 결과)을 그대로 받는다.
@@ -270,9 +270,9 @@ def map50_shared(gold_xywh: GoldMap, pred_xywh: PredMap, classes: Sequence[str])
     return evaluate_map50(gold_xywh, pred_xywh, classes)
 
 
-# ======================================================================================
+
 # I 모드 — 독립 입력 (57번 00:15 예외 범위)
-# ======================================================================================
+
 
 CONVENTIONS: dict[str, dict[str, str]] = {
     "D3_record_identity": {

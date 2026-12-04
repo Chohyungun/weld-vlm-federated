@@ -39,7 +39,7 @@ P1D = Path("outputs/probe_c/probe1d_warm.json")
 P2 = Path("outputs/probe_c/probe2_vlm_scale.json")
 OUT = Path("outputs/probe_c/extrapolation.json")
 
-#: 동결본(58번). train 만 학습 스텝을 만든다 — `val: False` 다.
+#: 동결본. train 만 학습 스텝을 만든다 — `val: False` 다.
 TRAIN_TOTAL = 44_846
 CLIENT_TRAIN = {"C1": 23_807, "C2": 14_629, "C3": 6_410}
 EVAL_IMAGES = 12_461
@@ -107,8 +107,8 @@ def detection(cold_s: float, warm_s: float, startup_first_s: float,
     }
 
 
-#: ⑥ 파일럿 실측(61번): 36,767초 / (2,273행 × 6 epoch) = 2.696초/샘플.
-#: 0.8B · 판정 11 **이행 전** 값이다.
+#: ⑥ 파일럿 실측: 36,767초 / (2,273행 × 6 epoch) = 2.696초/샘플.
+#: 0.8B · 판정 11 이행 전 값이다.
 PILOT_S_PER_SAMPLE = 36_767 / (2_273 * 6)
 PAIRS_MAIN = 44_846      # D4 페어 본실험 규모 = train 전량
 
@@ -148,7 +148,7 @@ def main() -> None:
     cold_s = float(p1b["step_s_mean"])          # 첫 epoch 실측 평균
     startup_first = float(p1b["startup_s"])     # 라벨 전수 스캔 포함
     if p1d and len(p1d.get("epochs", [])) >= 2:
-        # **epoch 전체 구간을 스텝 수로 나눈다.** 스텝시간 중앙값은 꼬리를 버리는데,
+        # epoch 전체 구간을 스텝 수로 나눈다. 스텝시간 중앙값은 꼬리를 버리는데,
         # 그 꼬리(로더 대기)가 실제 벽시계의 3~4할이다. 벽시계를 쓰는 것이 맞다.
         eps = p1d["epochs"]
         cold_s = eps[0]["epoch_span_s"] / eps[0]["n_steps"]

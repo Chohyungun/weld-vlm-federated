@@ -37,13 +37,13 @@ def main() -> int:
     wh = {iid: (int(r.width_px), int(r.height_px), bool(r.has_defect))
           for iid, r in zip(man["image_id"], man.itertuples(index=False))}
 
-    # --- 1. 참여자 열의 결측 표현 -------------------------------------------------
+    # 1. 참여자 열의 결측 표현
     cl = man["client"]
     client_repr = {"dtype": str(cl.dtype), "na_rows": int(cl.isna().sum()),
                    "str_of_na": str(cl[cl.isna()].iloc[0]) if cl.isna().any() else "",
                    "빈문자열_행": int((cl.fillna("") == "").sum())}
 
-    # --- 2. 아카이브 모수 — 전체 줄 대 겹치는 장 ----------------------------------
+    # 2. 아카이브 모수 — 전체 줄 대 겹치는 장
     zips_all, zips_cov, zips_by_mod = set(), set(), {}
     n_pair_uneven, uneven_examples = 0, []
     raw_by_ann: dict[str, tuple] = {}
@@ -84,7 +84,7 @@ def main() -> int:
         "짝수가_다른_예": uneven_examples,
     }
 
-    # --- 3. 정상영역 — 장수와 영역수를 따로 센다 ----------------------------------
+    # 3. 정상영역 — 장수와 영역수를 따로 센다
     reg = v2.absorb_region
     per_img = reg.groupby("image_id")["frame"].agg(["count", "first"])
     regions = {
@@ -96,7 +96,7 @@ def main() -> int:
         "여분_영역": int(len(reg) - len(per_img)),
     }
 
-    # --- 4. 상자 — 자르기 분해를 다시 센다 ----------------------------------------
+    # 4. 상자 — 자르기 분해를 다시 센다
     # 이 진단은 곁파일이 덮인 주석만 담던 첫 판을 보려고 썼다. 지금은 모든 주석에 한 행이므로
     # 같은 모집단을 보려면 원좌표를 담은 행으로 거른다.
     dfc = v2.absorb_defect[v2.absorb_defect["raw_source"] == "absorbed"]

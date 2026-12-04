@@ -423,7 +423,7 @@ def _check_sidecar_schema(meta, path: Path, out: list[Rejection]) -> bool:
     if not isinstance(meta, dict):
         out.append(Rejection(RejectCode.SIDECAR_SCHEMA, path.name, {"reason": "객체가 아니다"}))
         return False
-    # **에코 곁 파일에도 학습 원장 참조가 없어야 한다**(2026-09-30 결정) — 도장에서 그렇게
+    # 에코 곁 파일에도 학습 원장 참조가 없어야 한다(2026-09-30 결정) — 도장에서 그렇게
     # 정했고 같은 묶음이 두 말을 하지 않게 한다. 에코는 학습 검사를 건너뛰므로 그 값은
     # 아무것과도 맞대지지 않는다.
     echo = meta.get("mode") == MODE_ECHO
@@ -507,7 +507,7 @@ def verify_bundle(
     if rej:
         raise BundleRejected(rej)
 
-    # 곁 파일도 **바이트 규약을 먼저** 지난다. `read_text` 는 CRLF 를 조용히 정규화해
+    # 곁 파일도 바이트 규약을 먼저 지난다. `read_text` 는 CRLF 를 조용히 정규화해
     # 위반을 삼킨다 — 그러면 계약이 말하는 거부가 일어나지 않는다(§14-1 가).
     # 사유 코드는 B 단계의 것이지만 곁 파일은 A 단계에서 해석해야 하므로 여기서 건다.
     side_text = _check_file_bytes(files.sidecar.read_bytes(), files.sidecar, rej, jsonl=False)
@@ -533,7 +533,7 @@ def verify_bundle(
         raise BundleRejected(rej)
 
     # ── B 바이트 ─────────────────────────────────────────────────────────────
-    # 파일마다 **한 번** 읽는다 — 해시 · 바이트 규약 · 내용이 같은 바이트 위에서 돈다(§14-2 의 5, 검수 16번 M-8).
+    # 파일마다 한 번 읽는다 — 해시 · 바이트 규약 · 내용이 같은 바이트 위에서 돈다(§14-2 의 5, 검수 16번 M-8).
     raw = files.generations.read_bytes()
     stamp_raw = files.start_stamp.read_bytes()
     attempts_raw = files.attempts.read_bytes()
@@ -612,7 +612,7 @@ def verify_bundle(
         raise BundleRejected(rej)
 
     # ── D 등록·원장 ──────────────────────────────────────────────────────────
-    # 완화 스위치(목적)를 쓰기 **전에** 등록 투영이 스스로와 · 묶음의 모드와 맞는지 본다(검수 16번 I-5).
+    # 완화 스위치(목적)를 쓰기 전에 등록 투영이 스스로와 · 묶음의 모드와 맞는지 본다(검수 16번 I-5).
     _check_projection(registration, mode, want_list, files, rej)
     if rej:
         raise BundleRejected(rej)
@@ -630,7 +630,7 @@ def verify_bundle(
         raise BundleRejected(rej)
 
     cell, client = tag_parts(name_tag)
-    # 조립 창은 **여기서만** 열린다 — 밖에서 부른 `dataclasses.replace` 는 창이 닫혀 걸린다(§26-6).
+    # 조립 창은 여기서만 열린다 — 밖에서 부른 `dataclasses.replace` 는 창이 닫혀 걸린다(§26-6).
     _ASSEMBLING[0] += 1
     try:
         return VerifiedBundle(
@@ -695,7 +695,7 @@ def _check_line_env(lines, meta, registration, files, rej) -> None:
                              {"item": "coord_space", "sidecar": meta["coord_space"],
                               "registered": registration.coord_space}))
     if len(seen_wh) > 1:
-        # 이 규칙은 **단일 크기 모집단의 전제** 위에 있다(§16-2 m-1). 크기가 섞인 모집단에는 그대로 쓰지 않는다.
+        # 이 규칙은 단일 크기 모집단의 전제 위에 있다(§16-2 m-1). 크기가 섞인 모집단에는 그대로 쓰지 않는다.
         rej.append(Rejection(RejectCode.MODEL_INPUT_WH_MISMATCH, files.generations.name,
                              {"observed": sorted(seen_wh)}))
         return
@@ -840,7 +840,7 @@ def _check_registration_values(meta, registration: Registration, files, rej) -> 
             stand_in = True
             continue
         rej.append(Rejection(RejectCode.REGISTRATION_ITEM_MISMATCH, files.stem, m.as_detail()))
-    # 열쇠가 같아도 **승인된 실제 구현**이어야 한다 — 승인 표시 · 저장소 안 · 커밋된 코드(리허설 2판 반영판 §1-4)
+    # 열쇠가 같아도 승인된 실제 구현이어야 한다 — 승인 표시 · 저장소 안 · 커밋된 코드(리허설 2판 반영판 §1-4)
     problems = impl_problems(meta["impl_ids"])
     if problems:
         if registration.purpose == "rehearsal":
@@ -988,7 +988,7 @@ def _check_start_stamp(text: str, meta, mode: str, registration, files, rej) -> 
         rej.append(Rejection(RejectCode.START_STAMP_SCHEMA, where, {"reason": "객체가 아니다"}))
         return
 
-    # 필수 항목은 **모드로 갈린다**(§28-3 가) — 에코는 그 학습에 기대지 않는다.
+    # 필수 항목은 모드로 갈린다(§28-3 가) — 에코는 그 학습에 기대지 않는다.
     want = tuple(k for k in START_STAMP_REQUIRED
                  if not (mode == MODE_ECHO and k in START_STAMP_ECHO_ABSENT))
     missing = [k for k in want if k not in stamp]
@@ -997,7 +997,7 @@ def _check_start_stamp(text: str, meta, mode: str, registration, files, rej) -> 
         return
 
     if mode == MODE_ECHO:
-        # **키가 있으면 값이 비어도 있는 것이다**(2026-09-30 결정). 쓰는 쪽은 키를 쓰지 않으면 된다.
+        # 키가 있으면 값이 비어도 있는 것이다(2026-09-30 결정). 쓰는 쪽은 키를 쓰지 않으면 된다.
         present = [k for k in START_STAMP_ECHO_ABSENT if k in stamp]
         if present:
             rej.append(Rejection(RejectCode.ECHO_ADAPTER_PRESENT, where, {"present": present}))
@@ -1037,7 +1037,7 @@ def _check_start_stamp(text: str, meta, mode: str, registration, files, rej) -> 
     if stamp["eval_list_file_sha256"] != meta["eval_list_file_sha256"]:
         rej.append(Rejection(RejectCode.START_STAMP_MISMATCH, where,
                              {"item": "eval_list_file_sha256"}))
-    # 집합 해시는 §13-3 바-15 가 이름으로 요구하지 않는다 — **있으면** 맞아야 한다(§26-1 ③).
+    # 집합 해시는 §13-3 바-15 가 이름으로 요구하지 않는다 — 있으면 맞아야 한다(§26-1 ③).
     if "eval_list_set_sha256" in stamp and \
             stamp["eval_list_set_sha256"] != meta["eval_list_set_sha256"]:
         rej.append(Rejection(RejectCode.START_STAMP_MISMATCH, where,
@@ -1076,7 +1076,7 @@ def _attempt_rows(text: str, meta, name_tag: str, name_seed: int, files, rej):
             return None, 0
         gap = [k for k in ATTEMPTS_COMMON_REQUIRED if k not in row]
         if gap:
-            # 주인 없는 줄은 **어느 묶음에도** 귀속할 수 없다 — 고르기 전에 거부한다.
+            # 주인 없는 줄은 어느 묶음에도 귀속할 수 없다 — 고르기 전에 거부한다.
             rej.append(Rejection(RejectCode.ATTEMPTS_SCHEMA, f"{where}:{i}", {"missing": gap}))
             return None, 0
         if row["event"] not in (EVENT_START, EVENT_END):
@@ -1086,7 +1086,7 @@ def _attempt_rows(text: str, meta, name_tag: str, name_seed: int, files, rej):
         n_total += 1
         if row["tag"] != name_tag or not _strict_int(row["seed_index"]) or \
                 row["seed_index"] != name_seed:
-            # `True == 1`·`1.0 == 1` 인 줄이 시드 1 의 줄로 골라지지 않게 한다(19번 Minor 5-3).
+            # `True == 1`·`1.0 == 1` 인 줄이 시드 1 의 줄로 골라지지 않게 한다.
             continue
         if row["start_stamp_sha256"] != stamp_sha:
             continue                      # 다른 도장에 딸린 줄 — 지우지 않고 골라지지도 않는다
@@ -1138,7 +1138,7 @@ def _check_attempts(text: str, meta, name_tag: str, name_seed: int,
         rej.append(Rejection(RejectCode.ATTEMPTS_ROW_MISMATCH, where,
                              {"reason": "이 묶음의 시작 줄이 없다", "rows_total": n_total}))
         return {}
-    # `attempt_no` 는 **도장마다 1부터 빈틈 없이** 는다(§28-4).
+    # `attempt_no` 는 도장마다 1부터 빈틈 없이 는다(§28-4).
     if sorted(starts) != list(range(1, len(starts) + 1)):
         rej.append(Rejection(RejectCode.ATTEMPTS_ROW_MISMATCH, where,
                              {"reason": "시도 번호가 1부터 이어지지 않는다",
@@ -1186,7 +1186,7 @@ def _check_attempts(text: str, meta, name_tag: str, name_seed: int,
         first_ok = _interval_ok(row, "first_id", pos, f"{where}#{k}", rej)
         if not first_ok:
             ok = False
-        # 잘라 낸 id 는 `retry_torn_tail` **일 때만** 있어야 한다(§27-4).
+        # 잘라 낸 id 는 `retry_torn_tail` 일 때만 있어야 한다(§27-4).
         cut = row.get("truncated_ids")
         if row.get("reason") == REASON_TORN_TAIL:
             if not (isinstance(cut, (list, tuple)) and cut
@@ -1223,8 +1223,8 @@ def _check_attempts(text: str, meta, name_tag: str, name_seed: int,
         last_ok = _interval_ok(end, "last_id", pos, f"{where}#{k}", rej)
         if not last_ok:
             ok = False
-        # 구간이 성립하지 않으면 **자리로 하는 교차 검사를 하지 않는다** — 없는 자리를
-        # 찾다 예외로 죽으면 거부가 아니라 사고가 된다(19번 Minor 5-4).
+        # 구간이 성립하지 않으면 자리로 하는 교차 검사를 하지 않는다 — 없는 자리를
+        # 찾다 예외로 죽으면 거부가 아니라 사고가 된다.
         if not (first_ok and last_ok):
             continue
         if row["first_id"] is None and (end["last_id"] is not None
@@ -1265,7 +1265,7 @@ def _check_attempts(text: str, meta, name_tag: str, name_seed: int,
         "attempts_rows_total": n_total,
         "attempts_spans": spans,
         "attempts_reasons": [starts[k]["reason"] for k in order],
-        # 원시 식별자를 알림으로 내보내지 않는다(19번 Minor 5-5) — 자리와 길이로 싣는다.
+        # 원시 식별자를 알림으로 내보내지 않는다 — 자리와 길이로 싣는다.
         "attempts_first_positions": [
             None if starts[k]["first_id"] is None else pos[starts[k]["first_id"]] for k in order
         ],
@@ -1283,7 +1283,7 @@ def _interval_ok(row, key: str, pos, where: str, rej) -> bool:
     if value is None:
         return True
     if not isinstance(value, str):
-        # 해시할 수 없는 값에서 예외로 죽지 않게 먼저 걸른다(19번 Minor 5-4).
+        # 해시할 수 없는 값에서 예외로 죽지 않게 먼저 걸른다.
         rej.append(Rejection(RejectCode.ATTEMPTS_SCHEMA, where,
                              {"item": key, "reason": "문자열이거나 null 이어야 한다"}))
         return False
@@ -1408,7 +1408,7 @@ def _attempt_spans(starts, mine, order, pos, n_lines: int, where: str, rej):
     first = start_pos(order[0])
     if first != 0 and not (first is None and n_lines == 0):
         # `null` 은 "쓸 것이 없었다" 는 뜻이다(§27-1) — 목록이 비지 않았는데 첫 시도가 그렇게
-        # 적으면 **목록 처음에서 시작한 것이 아니다.** 판정이 요구한 조건을 문자 그대로 세운다.
+        # 적으면 목록 처음에서 시작한 것이 아니다. 판정이 요구한 조건을 문자 그대로 세운다.
         rej.append(Rejection(RejectCode.ATTEMPTS_ACCOUNTING_MISMATCH, where,
                              {"reason": "첫 시도가 목록 처음에서 시작하지 않았다",
                               "first_position": first}))

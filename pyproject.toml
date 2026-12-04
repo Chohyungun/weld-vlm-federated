@@ -31,6 +31,8 @@ dependencies = [
     "torchvision>=0.22",
     # --- 시각화 (분포 히트맵) ---
     "matplotlib>=3.9",
+    "psutil>=6.0",
+    "threadpoolctl>=3.0",
 ]
 
 [project.optional-dependencies]

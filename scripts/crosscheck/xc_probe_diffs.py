@@ -57,7 +57,7 @@ def main() -> int:
                 pass
         jb[iid] = (sorted(bs), int(jwh[0]), int(jwh[1]))
 
-    # 우리 상자 — **빈 행을 버리지 않고 표시와 함께 센다.** 개수 차이의 사유가 여기 있다.
+    # 우리 상자 — 빈 행을 버리지 않고 표시와 함께 센다. 개수 차이의 사유가 여기 있다.
     ours = defaultdict(list)
     flags = defaultdict(list)
     acct = Counter()

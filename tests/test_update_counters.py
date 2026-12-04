@@ -64,9 +64,9 @@ def _state_bytes(model, optimizer, scaler=None) -> bytes:
     return bytes(out)
 
 
-# ==========================================================================
+
 # 실제 트레이너 경로 — 계측 전후 바이트 동일 (게이트 조건)
-# ==========================================================================
+
 
 def _bare_trainer(scaler, *, counted: bool) -> FedDetectionTrainer:
     """`optimizer_step` 이 만지는 속성만 채운 트레이너(`__init__` 을 타지 않는다)."""
@@ -125,9 +125,9 @@ def test_바이트_비교가_이빨이_있다():
     assert _state_bytes(a.model, a.optimizer, a.scaler) != _state_bytes(b.model, b.optimizer, b.scaler)
 
 
-# ==========================================================================
+
 # (a) 스킵된 시도는 적용 수에 들어가지 않는다
-# ==========================================================================
+
 
 def test_진짜_GradScaler가_inf_에서_건너뛴_시도는_적용_수에_없다():
     """(a) 실물 경로 — inf 기울기 2건을 주면 attempts=N, applied=N−2."""
@@ -172,9 +172,9 @@ def test_AMP_off_이면_둘이_같다():
     assert tr.n_optimizer_updates == tr.n_optimizer_updates_applied == 6
 
 
-# ==========================================================================
+
 # 훅의 성질 — 멱등 · 옵티마이저 재생성 · 스케줄러 순서 · 순환 참조
-# ==========================================================================
+
 
 def test_훅은_한_번만_걸리고_두_번_걸어도_중복으로_세지_않는다():
     counter = AppliedStepCounter()
@@ -247,9 +247,9 @@ def test_계측은_optimizer_step_에서만_걸린다():
     assert callers == ["optimizer_step"], callers
 
 
-# ==========================================================================
+
 # RoundResult · meta · 재개 payload
-# ==========================================================================
+
 
 def _round_result(**kw):
     from detection.round_runner import RoundResult

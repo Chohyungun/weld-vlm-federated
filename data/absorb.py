@@ -64,7 +64,7 @@ RAW_LABEL = "raw_label"
 RAW_SOURCE_VALUES = frozenset({RAW_ABSORBED, RAW_LABEL, ""})
 MAT_FOLDER_NOMINAL, MAT_LABEL_JSON = "folder_nominal", "label_json"
 #: 곁파일의 원천. `absorption.source` 가 없으면 정리된 파일을 흡수한 판이다.
-#: 같은 칸 이름이 원천마다 다른 값 공간을 쓴다 — **값으로 원천이 갈린다.** 한 판에 두 원천의 값이 섞이면 멈춘다.
+#: 같은 칸 이름이 원천마다 다른 값 공간을 쓴다 — 값으로 원천이 갈린다. 한 판에 두 원천의 값이 섞이면 멈춘다.
 SOURCE_TEAM_FILE, SOURCE_RAW_LABELS = "team_file", "raw_labels"
 SOURCE_VALUES = frozenset({SOURCE_TEAM_FILE, SOURCE_RAW_LABELS})
 #: 원천마다 쓰는 값. (원좌표 출처, 재질 근거의 허용 값, `clip_kind` 의 허용 값)
@@ -235,7 +235,7 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
     meta = {iid: (str(r.width_px), str(r.height_px), bool(r.has_defect))
             for iid, r in zip(man["image_id"], man.itertuples(index=False))}
 
-    # §5. 결측 참여자를 `eval` 칸에 모으는 것은 **이름 붙이기가 아니라 확인**이어야 한다.
+    # §5. 결측 참여자를 `eval` 칸에 모으는 것은 이름 붙이기가 아니라 확인이어야 한다.
     # 참여자가 빈 장과 평가셋이 같은 집합일 때만 그 이름이 맞다.
     no_client = set(man.loc[man["client"].fillna("") == "", "image_id"])
     eval_split = set(man.loc[man["split"] == "eval", "image_id"])
@@ -244,12 +244,12 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
             f"참여자가 빈 장 {len(no_client)} 과 평가셋 {len(eval_split)} 이 같은 집합이 아니다 "
             f"(차 {len(no_client ^ eval_split)}). 결측 칸에 `eval` 이라는 이름을 붙일 수 없다")
 
-    # --- 정리된 파일을 흘려 읽으며 겹치는 장만 담는다 --------------------------
+    # 정리된 파일을 흘려 읽으며 겹치는 장만 담는다
     cov: dict[str, dict] = {}
     only_j = Counter()
     lines = 0
     idx_gap = 0
-    zips_src: set[str] = set()                 # 정리된 파일 **전체 줄**에 나타난 아카이브
+    zips_src: set[str] = set()                 # 정리된 파일 전체 줄에 나타난 아카이브
     zips_src_mod: dict[str, set[str]] = defaultdict(set)
     for d in stream_jsonl(jsonl):
         lines += 1
@@ -272,7 +272,7 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
         cov[iid] = {"zip": d.get("source_zip", "") or "", "mat_src": d.get("material_source", "") or "",
                     "jw": jw, "jh": jh, "defects": defects, "regions": regions}
 
-    # --- absorb_image (§3-1) — 62,308행. 덮지 않은 장도 행은 있고 값이 빈다 -----
+    # absorb_image (§3-1) — 62,308행. 덮지 않은 장도 행은 있고 값이 빈다
     img_rows = []
     frame_match = Counter()
     for iid in man["image_id"]:
@@ -290,9 +290,9 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
                          "orig_width_px": int(c["jw"]), "orig_height_px": int(c["jh"]),
                          "frame_match": fm, "absorb_note": ""})
 
-    # --- absorb_defect (§3-2) — **모든 주석에 한 행.** 안 덮은 주석은 값이 빈다 --------
+    # absorb_defect (§3-2) — 모든 주석에 한 행. 안 덮은 주석은 값이 빈다
     # 짝짓기 규칙: 우리 `ann_id` 꼬리 순서 ↔ 정리된 파일 `ann_idx` 순서. 명세 §4 는 장 단위 결합만
-    # 정했으므로 주석 단위 짝은 여기서 정한다. **개수가 같아야 하고, 짝마다 ISO 코드가 같아야 한다.**
+    # 정했으므로 주석 단위 짝은 여기서 정한다. 개수가 같아야 하고, 짝마다 ISO 코드가 같아야 한다.
     # 위치로만 짝지으면 우리 상자가 빈 행은 비교 없이 짝지어진다 — 코드 대조가 그 행까지 본다.
     ours: dict[str, list] = defaultdict(list)
     for r in ann.itertuples(index=False):
@@ -302,7 +302,7 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
 
     def_rows = []
     clip_kinds = Counter()
-    #: 장 단위 회계. 앞선 두 검산의 53·39·9 는 **장** 을 센 수이고 곁파일은 **행** 을 센다.
+    #: 장 단위 회계. 앞선 두 검산의 53·39·9 는 장 을 센 수이고 곁파일은 행 을 센다.
     #: 두 그레인을 함께 적지 않으면 받는 쪽이 106 과 101 을 같은 것으로 견준다.
     per_img_clip: dict[str, Counter] = defaultdict(Counter)
     recovered = 0
@@ -329,7 +329,7 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
                 f"{iid}: 결함 주석 수가 다르다 — 우리 {len(rows)} · 정리된 파일 {len(ds)}. 짝지을 수 없다")
         if not rows:
             continue
-        # §3-4 · T-4 ③. 결함 주석은 **크기가 같은 장**(타일 프레임)에만 있어야 한다. 지금 덮인 자료에서
+        # §3-4 · T-4 ③. 결함 주석은 크기가 같은 장(타일 프레임)에만 있어야 한다. 지금 덮인 자료에서
         # 참인 것은 관측이고, 빠진 결함 아카이브가 채워지면 처음 시험받는다. 관측이 아니라 단언으로 둔다.
         if (c["jw"], c["jh"]) != meta[iid][:2]:
             raise AbsorptionError(
@@ -363,7 +363,7 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
             kind = (CLIP_BOTH if boundary and poly else CLIP_BOUNDARY if boundary
                     else CLIP_POLY if poly else CLIP_NONE)
             if mine != raw and kind == CLIP_NONE:
-                # 값 공간이 폐집합이므로 설명되지 않는 차이를 `none` 으로 적으면 **사라진다.**
+                # 값 공간이 폐집합이므로 설명되지 않는 차이를 `none` 으로 적으면 사라진다.
                 # 명세는 상자 차이 전건이 설명된다고 단언한다. 단언이 깨지면 값을 내지 않고 멈춘다.
                 raise AbsorptionError(
                     f"{iid} 의 상자 차이를 문서화된 정책으로 설명할 수 없다 (ann_id 는 산출에 있다)")
@@ -378,10 +378,10 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
     if len(def_rows) != len(ann):
         raise AbsorptionError(f"결함 곁파일 {len(def_rows)}행 ≠ 주석 {len(ann)}행 — 모든 주석에 한 행이어야 한다")
 
-    # --- absorb_region (§3-3·§3-4) — 정상 이미지만. 프레임을 반드시 적는다 -------
+    # absorb_region (§3-3·§3-4) — 정상 이미지만. 프레임을 반드시 적는다
     reg_rows = []
     frames = Counter()
-    frame_imgs = Counter()         # 같은 그레인 문제. 명세 §3-4 표의 5,885·1,379 는 **장수** 다
+    frame_imgs = Counter()         # 같은 그레인 문제. 명세 §3-4 표의 5,885·1,379 는 장수 다
     n_regions_per_img = Counter()
     regions_on_defect = 0          # 결함 장의 정상영역은 담지 않는다(§3-3 2번). 버린 수를 센다
     for iid, c in cov.items():
@@ -405,20 +405,20 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
                              "n_vertices": len(poly), "frame": frame,
                              "usable_in_tile_frame": frame == FRAME_TILE})
 
-    # --- §8-1. iso_codes 를 다시 만든다. v2 매니페스트가 v1 과 다른 **유일한** 자리 ---
+    # §8-1. iso_codes 를 다시 만든다. v2 매니페스트가 v1 과 다른 유일한 자리
     new_iso = [_iso_of(t, label_map) for t in man["defect_types"].fillna("")]
     changed = int(sum(1 for a, b in zip(man["iso_codes"].fillna(""), new_iso) if a != b))
     man["iso_codes"] = pd.Series(new_iso, index=man.index, dtype="string")
-    # 명세 10-2 R-5. v1 과 다른 열을 **세어** 적는다. 쓰기 전 검사가 이 값을 본다.
+    # 명세 10-2 R-5. v1 과 다른 열을 세어 적는다. 쓰기 전 검사가 이 값을 본다.
     changed_cols = [c for c in man.columns if not man[c].equals(snap.manifest[c])]
 
-    # --- §5. 회계 --------------------------------------------------------------
+    # §5. 회계
     per_zip = Counter(c["zip"] for c in cov.values())
     seen_zip = {z for z in per_zip if z}
     archives = None
     if dataset_root is not None:
         names = label_archive_names(Path(dataset_root))
-        # **모수가 둘이다.** 명세 §5 의 `present: 21` 은 정리된 파일 전체 줄에 나타난 수이고,
+        # 모수가 둘이다. 명세 §5 의 `present: 21` 은 정리된 파일 전체 줄에 나타난 수이고,
         # 덮인 장에만 나타난 수는 14 다(VT 는 우리 동결본에 한 장도 없다). 이름 하나에
         # 둘을 담으면 받는 쪽이 21 과 14 중 무엇을 본 것인지 알 수 없다.
         miss_src = [n for n in names if n not in zips_src]
@@ -530,9 +530,9 @@ def build(v1_root: Path, jsonl: Path, out_root: Path, label_map_path: Path,
     return absorption
 
 
-# --------------------------------------------------------------------------------------
-# 곁파일을 읽는 **유일한** 자리
-# --------------------------------------------------------------------------------------
+
+# 곁파일을 읽는 유일한 자리
+
 
 def _fail(name: str, what: str, n: int) -> None:
     if n:
@@ -642,17 +642,17 @@ def load_absorbed(root: Path | str) -> Snapshot:
     return snap
 
 
-# --------------------------------------------------------------------------------------
-# §6-2. 학습 재료로 나가는 **유일한** 경로
-# --------------------------------------------------------------------------------------
 
-#: 학습 산출로 나가는 칸. **허용 목록이다** — 여기 없는 칸은 이름을 몰라도 빠진다.
+# §6-2. 학습 재료로 나가는 유일한 경로
+
+
+#: 학습 산출로 나가는 칸. 허용 목록이다 — 여기 없는 칸은 이름을 몰라도 빠진다.
 #: 규칙: 결합 키와 타일 프레임의 기하만 나간다. 원본 크기와 그 요약 비트(`frame_match`), 출처
 #: (`source_zip` 은 아카이브 이름에 결함 여부와 종류가 박혀 있다), 덮임을 적은 칸(`covered`·`raw_source`),
-#: 재질 근거, 자유 서술의 **칸**은 나가지 않는다. 금지 목록은 칸이 늘 때마다 샌다.
-#: **칸을 막아도 덮임은 막히지 않는다.** `absorb_defect` 의 원좌표가 비어 있는가가 덮임 비트를 그대로 싣고,
+#: 재질 근거, 자유 서술의 칸은 나가지 않는다. 금지 목록은 칸이 늘 때마다 샌다.
+#: 칸을 막아도 덮임은 막히지 않는다. `absorb_defect` 의 원좌표가 비어 있는가가 덮임 비트를 그대로 싣고,
 #: 덮임은 참여자·재질·결함 종류와 얽혀 있다. 이 목록으로는 닫히지 않는다 — 원좌표를 학습에 쓸지는 명세가 정한다.
-#: **정상영역은 학습 산출에 나가지 않는다.** 정상 장에만 있어 행이 있다는 것이 곧 정상이라는 라벨이다 —
+#: 정상영역은 학습 산출에 나가지 않는다. 정상 장에만 있어 행이 있다는 것이 곧 정상이라는 라벨이다 —
 #: 입력 · 마스크 · 표집 어느 꼴로도 쓰면 라벨이 샌다. 진단은 `load_absorbed` 로 읽는다.
 TRAINING_COLUMNS: dict[str, tuple[str, ...]] = {
     "absorb_image": ("image_id",),
@@ -696,7 +696,7 @@ def export_for_training(root: Path | str) -> dict[str, pd.DataFrame]:
         frame = getattr(snap, name)
         kept = frame[frame["image_id"].isin(allowed)]
         kept = kept[list(TRAINING_COLUMNS[name])].copy()
-        # 산출 **직전에** 다시 센다. 거르는 코드와 따로 선 검사다.
+        # 산출 직전에 다시 센다. 거르는 코드와 따로 선 검사다.
         leaked = set(kept["image_id"]) & eval_ids
         if leaked:
             raise AbsorptionError(f"{name}: 평가셋 {len(leaked)}장이 학습 산출에 남았다")

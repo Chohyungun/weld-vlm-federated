@@ -28,9 +28,9 @@ from fl.atomic_log import (FIELDS, IDENTITY_FIELDS, POLICY_SUFFIX_RESEED, Atomic
 SEED1_RUN_ID = "sep_fed_s20260828_main_s1"      # 시드 1 ④ 원장의 실제 run_id 문자열
 
 
-# ==========================================================================
+
 # 정책 접미 규약 — 뒤호환
-# ==========================================================================
+
 
 def test_정책이_꺼진_stamp_는_한_글자도_바뀌지_않는다():
     assert policy_stamp("main_s1", False) == "main_s1"
@@ -50,9 +50,9 @@ def test_정책은_진짜_bool_만_받는다(bad):
         policy_stamp("x", bad)
 
 
-# ==========================================================================
+
 # 원장 신원 읽기·대조 — 접미 없는 옛 원장이 그대로 읽힌다
-# ==========================================================================
+
 
 def _write_ledger(path: Path, *, run_id: str, seed: int, cell: str, split_hash: str, rows: int = 1) -> None:
     with path.open("w", encoding="utf-8", newline="") as fh:
@@ -165,9 +165,9 @@ def test_빈_out_dir_는_통과하고_헤더를_쓴다(tmp_path):
     assert p.read_text(encoding="utf-8").splitlines() == [",".join(FIELDS)]
 
 
-# ==========================================================================
+
 # ④ fl/server_app.main — 초기 가중치를 읽기 전에 거부(LedgerIdentityMismatch 전파)
-# ==========================================================================
+
 
 def _server_cfg(project: Path, *, stamp="main_s1", policy=False, seed=7, split="h"):
     return {
@@ -298,9 +298,9 @@ def test_서버_원장_검사는_초기_가중치_적재보다_앞에_있다():
     assert body.index("assert_ledger_compatible(") < body.index("_load_initial(cell, cfg)")
 
 
-# ==========================================================================
+
 # ⑦ fl/pilot_sim — in-process 파일럿도 같은 규약(F01 이 정책을 연결한 경로)
-# ==========================================================================
+
 
 def _pilot_cfg(out_dir: Path, *, stamp="pilot_s1", policy=False, seed=7, split="h"):
     return {
@@ -364,9 +364,9 @@ def test_서버와_파일럿이_같은_설정에서_같은_run_id_를_낸다(mon
     assert pilot_calls["start"]["run-stamp"] == server_calls["start"]["run-stamp"] == "x_rs1"
 
 
-# ==========================================================================
+
 # ②③ detection/train_cell — 기존 원장 + 기존 meta 와 대조
-# ==========================================================================
+
 
 def _drive_cells(monkeypatch):
     from detection import train_cell

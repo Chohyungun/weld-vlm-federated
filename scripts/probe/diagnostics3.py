@@ -89,7 +89,7 @@ def main() -> int:
     print(f"모집단 — 전량 {len(eval_ids)}장 · N-crop {len(crop_ids)}장 "
           f"(결함 {sum(1 for r in ev if r['has_defect'] == 'True' and r['image_id'] in crop_ids)})")
 
-    # --- 과제 1: 부분군 재채점 델타표 -----------------------------------------------
+    # 과제 1: 부분군 재채점 델타표
     all_records: list[PredictionRecord] = []
     per_cell: dict[str, list[PredictionRecord]] = {}
     for cell in CELLS:
@@ -129,7 +129,7 @@ def main() -> int:
             "격차": round(rule - delta_table[best_cell]["class_jaccard"][pop], 6),
         }
 
-    # --- 과제 2: 출처 고정 판별력 ----------------------------------------------------
+    # 과제 2: 출처 고정 판별력
     contexts = {
         r["image_id"]: (r["group_id"], r["has_defect"] == "True",
                         prov.get(r["image_id"], "(미상)"))
@@ -146,7 +146,7 @@ def main() -> int:
     print(f"[지름길 규칙] Δ {rule_disc.delta.point:+.4f} "
           f"[{rule_disc.delta.lo:+.4f}, {rule_disc.delta.hi:+.4f}] — 0 이어야 한다")
 
-    # --- 과제 3: P9 본실험 검정력 (동결 매니페스트) ----------------------------------
+    # 과제 3: P9 본실험 검정력 (동결 매니페스트)
     power = p9_power(FROZEN)
     print(f"동결 평가셋 N-crop 정상 {power['n_images']}장 · 묶음 {power['n_groups']}개 "
           f"→ {power['verdict']}")

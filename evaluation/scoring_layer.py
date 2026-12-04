@@ -352,7 +352,7 @@ def rehearsal_metric_smoke(vb: VerifiedBundle, gold: Mapping[str, Sequence[tuple
             "note": "값을 싣지 않는다 — 리허설은 계산이 끝났는지와 산출의 모양만 본다(진입점 미니스펙 3판 4-2)"}
 
 
-# ── 엄격 경로의 등록 지표 — 표본 모드(35번 §1) ─────────────────────────────────
+# ── 엄격 경로의 등록 지표 — 표본 모드 ─────────────────────────────────
 
 @dataclass(frozen=True)
 class RegisteredScore:

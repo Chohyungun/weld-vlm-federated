@@ -133,7 +133,7 @@ def read_header(path: str | Path, image_id: str | None = None) -> ImageHeader:
     with Image.open(p) as im:
         info = im.info
         # JPEG 의 양자화표는 `info` 가 아니라 `im.quantization` 에 있다. `info` 만 읽으면
-        # 전 파일이 빈 값이 되어 P4 가 **공허하게 통과**한다. 미도달을 통과처럼 쓰지
+        # 전 파일이 빈 값이 되어 P4 가 공허하게 통과한다. 미도달을 통과처럼 쓰지
         # 않으려면 여기서 정확한 출처를 읽어야 한다.
         qt = getattr(im, "quantization", None) or info.get("quantization")
         quant_hash = ""

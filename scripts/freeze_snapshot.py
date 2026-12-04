@@ -81,7 +81,7 @@ def main() -> int:
     print(f"매니페스트 {len(m):,}행 · 결함 인스턴스 {len(a):,}행")
 
     tiles = build_tiles(m)
-    # 정본 분할의 유도 원본. attic/ 으로 격리됐다 (80번 G11-1) — 값은 아래에서
+    # 정본 분할의 유도 원본. attic/ 으로 격리됐다 — 값은 아래에서
     # data_capabilities.yaml 에 흡수되어 SNAPSHOT 해시로 잠긴다.
     split_meta = json.loads(legacy_path("split_meta_e3.json").read_text(encoding="utf-8"))
 
@@ -134,7 +134,7 @@ def main() -> int:
         (V1 / name).chmod(stat.S_IREAD)
     print("읽기 전용 속성 부여 완료")
 
-    # ---- 동결 구성 기록 ----
+    # 동결 구성 기록
     df = m.copy()
     df["defect"] = df["has_defect"].astype(bool)
     df["prov"] = df["image_id"].map(dict(zip(tiles["image_id"], tiles["provenance"],

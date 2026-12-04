@@ -49,9 +49,9 @@ def grid(d: D) -> int:
     return SG._idx(d)
 
 
-# ===========================================================================
+
 # 회귀 방어 — 스윕으로 확인한 불변식
-# ===========================================================================
+
 
 
 @pytest.mark.parametrize("op,at_limit", [("le", PASS), ("lt", FAIL)])
@@ -276,9 +276,9 @@ def test_pilot_csv_rt_generation_audit_passes() -> None:
     assert report.ok, report.failures
 
 
-# ===========================================================================
+
 # finding — 재현된 결함
-# ===========================================================================
+
 
 
 def test_finding_applicable_row_takes_inspection_method() -> None:

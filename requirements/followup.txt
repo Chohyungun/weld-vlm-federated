@@ -1,0 +1,9 @@
+# Versions used by the full-data follow-up run; install the CUDA build for your GPU.
+torch==2.11.0
+transformers==5.15.0
+peft==0.20.0
+bitsandbytes==0.50.1
+accelerate==1.14.0
+psutil>=6.0
+threadpoolctl>=3.0
+pytest>=8.3

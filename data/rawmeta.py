@@ -50,7 +50,7 @@ SNAPSHOT_ID = "aihub71761_rt_v3_rawlabels"
 TILE_W, TILE_H = 1280, 720
 #: §7 V-12. 이 이름의 경로에는 쓰지 않는다 — 동결본과 잠정판이다.
 PROTECTED_NAMES = frozenset({"manifest_v1", "manifest_v2_absorbed"})
-#: §11. 두께 · 화소 크기 키를 찾는 사전. **수를 보기 전에 적었다.** 키 이름(소문자)에 이 조각이 들면 후보다.
+#: §11. 두께 · 화소 크기 키를 찾는 사전. 수를 보기 전에 적었다. 키 이름(소문자)에 이 조각이 들면 후보다.
 SCALE_KEY_PARTS: tuple[str, ...] = (
     "thick", "mm", "pixel", "px", "scale", "resolution", "dpi", "spacing", "iqi",
     "두께", "픽셀", "해상도", "배율")
@@ -292,7 +292,7 @@ def build(v1_root: Path, label_root: Path, out_root: Path, label_map_path: Path,
                          "orig_width_px": rec.width, "orig_height_px": rec.height,
                          "frame_match": fm, "absorb_note": ""})
 
-        # --- 결함 주석 — §4 규칙 1 · 2 · 4 · 5 · 6 · 7 ----------------------------------
+        # 결함 주석 — §4 규칙 1 · 2 · 4 · 5 · 6 · 7
         mine = ours.get(iid, [])
         produced = []
         if not rec.is_normal:
@@ -317,7 +317,7 @@ def build(v1_root: Path, label_root: Path, out_root: Path, label_map_path: Path,
             # 검토 m-2 (나) — 라벨은 결함인데 거른 뒤 v1 정상이 된 장. 분할별로 수만 센다.
             label_defect_v1_normal["eval" if is_eval else split[iid] or "?"] += 1
 
-        # --- v1 일치 검사 — 순번과 내용이라는 서로 다른 두 키로 맞댄다 -----------------
+        # v1 일치 검사 — 순번과 내용이라는 서로 다른 두 키로 맞댄다
         if len(produced) != len(mine):
             raise RawMetaError(f"{iid}: 결함 주석 수가 v1 과 다르다")
         if produced and fm != absorb.MATCH_SAME:
@@ -349,7 +349,7 @@ def build(v1_root: Path, label_root: Path, out_root: Path, label_map_path: Path,
         if kinds and not is_eval:
             kinds_by_image[iid] = kinds
 
-        # --- 정상영역 — 원본 프레임 행만(§2-2 · §4 규칙 9) ------------------------------
+        # 정상영역 — 원본 프레임 행만(§2-2 · §4 규칙 9)
         if rec.is_normal:
             for k, (xs, ys) in enumerate(rec.polys):
                 pj = polygon_json(xs, ys)
@@ -432,7 +432,7 @@ def build(v1_root: Path, label_root: Path, out_root: Path, label_map_path: Path,
         absorb_region=pd.DataFrame(reg_rows, columns=list(ABSORB_REGION_COLUMNS)),
     )
 
-    # --- 끝 검사 — V-12 · 읽는 쪽 검사 ------------------------------------------------
+    # 끝 검사 — V-12 · 읽는 쪽 검사
     if verify_snapshot(v1_root) != v1_digest:
         raise RawMetaError("v1 의 지문이 빌드 중에 바뀌었다")
     if v2_digest is not None and verify_snapshot(v2_root) != v2_digest:

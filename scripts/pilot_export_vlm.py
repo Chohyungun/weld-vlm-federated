@@ -117,7 +117,7 @@ def main() -> None:
                 geom = ImageGeom(orig_w=img.size[0], orig_h=img.size[1])
                 msgs = [{"role": "user", "content": [{"type": "image", "image": img},
                                                      {"type": "text", "text": prompt}]}]
-                # 학습 렌더와 **같은 모드**여야 한다 — 11번 §1. 공통 고정 항목이다.
+                # 학습 렌더와 같은 모드여야 한다 — 11번 §1. 공통 고정 항목이다.
                 enc = proc.apply_chat_template(msgs, tokenize=True, return_dict=True,
                                                return_tensors="pt", add_generation_prompt=True,
                                                enable_thinking=False)

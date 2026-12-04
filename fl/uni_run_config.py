@@ -22,7 +22,7 @@ from typing import Any, Callable, Mapping
 __all__ = ["UNI_RUN_KEYS", "PURPOSES", "UNI_RUN_DEFAULTS", "UNI_RUN_UNDECLARED", "UNI_SERVER_DEFAULTS", "MAIN_REQUIRED",
            "UniMainIncomplete", "down_config", "client_run_cfg"]
 
-#: 목적의 값 공간. 판정 07 의 25 가 셋째 값을 받았다. 넷째 `early_coord_check` 는 조기 좌표 점검(11번) — 중앙 칸에서만 돈다.
+#: 목적의 값 공간. 판정 07 의 25 가 셋째 값을 받았다. 넷째 `early_coord_check` 는 조기 좌표 점검 — 중앙 칸에서만 돈다.
 PURPOSES = ("main", "rehearsal", "frame_diag", "early_coord_check")
 
 #: 통합형 연합이 run-config 로 받는 키와 선언 기본값.
@@ -40,9 +40,9 @@ UNI_RUN_DEFAULTS: dict[str, str] = {
     "rehearsal-root": "",
     # 시드 번호(1 부터). 연합 칸의 어댑터 meta 신원에 싣는다. 비면 meta 의 값이 null 이다.
     "uni-seed-index": "",
-    # 프로세서 설정(JSON 객체 — `min_pixels`·`max_pixels` 등). 학습 쪽 프로세서를 **등록된 설정으로** 연다.
+    # 프로세서 설정(JSON 객체 — `min_pixels`·`max_pixels` 등). 학습 쪽 프로세서를 등록된 설정으로 연다.
     "uni-processor-kwargs": "",
-    # epoch 하나의 감독 토큰 기대값(JSON 객체 — 참여자 이름 → 정수). 저장 전에 실측과 맞댄다(12번 §2-4).
+    # epoch 하나의 감독 토큰 기대값(JSON 객체 — 참여자 이름 → 정수). 저장 전에 실측과 맞댄다.
     "uni-expected-supervised-tokens": "",
     # 리허설 · 진단의 학습 행 목록 폴더(루트의 `lists/`). 비면 참여자 행 전체(본실험). 클라이언트는 `train_uni_local_<참여자>.jsonl` 을
     # 목록 단계의 기록 · 페어의 원본 행과 맞댄 뒤에만 학습한다(리허설 2판 §4-1 의 연합 행 — 로컬과 같은 행). 본실험은 받지 않는다.

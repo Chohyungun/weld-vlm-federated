@@ -63,9 +63,9 @@ PILOT_CSV = REPO / "corpus" / "rules" / "limits_v0_pilot.csv"
 PILOT_SOURCES = REPO / "corpus" / "parse" / "sources.yaml"
 
 
-# ---------------------------------------------------------------------------
+
 # 픽스처 — 공식 로더 경유 3행 테이블 (fixture sha 가 아니라 실제 CSV sha)
-# ---------------------------------------------------------------------------
+
 
 ROW_A = csv_row()  # 2011 ST 직경 const 3 [8,25) iso5817:C, KR-3.2.1
 ROW_B = csv_row(rule_id="KR-3.2.2-001", defect_code="401", limit_type="길이",
@@ -88,9 +88,9 @@ def _stripped(skeletons) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------------------
+
 # 1. 결정론 — 같은 (table, seed) 2회 실행 jsonl 바이트 동일 (실 파일럿 CSV)
-# ---------------------------------------------------------------------------
+
 
 
 def test_attack_same_input_twice_byte_identical_real_pilot_csv():
@@ -125,10 +125,10 @@ def test_attack_hashseed_cross_process_determinism():
     assert shas[0] == shas[1] and len(shas[0]) == 64
 
 
-# ---------------------------------------------------------------------------
+
 # 2. 조합 정체성 시드 — 행 셔플·무관 행 추가에 기존 조합 출력 불변 (로더 경유)
 #    provenance 는 CSV sha 가 정당하게 달라지므로 떼고 비교한다.
-# ---------------------------------------------------------------------------
+
 
 
 def test_attack_csv_row_shuffle_output_invariant(load):
@@ -151,9 +151,9 @@ def test_attack_unrelated_row_added_existing_combos_invariant(load):
     assert any(d["defect_code"] == "100" for d in _stripped(out2))
 
 
-# ---------------------------------------------------------------------------
+
 # 3. verdict_mode 게이팅 — (c) 경로는 항상 full, 게이트가 새면 안 된다
-# ---------------------------------------------------------------------------
+
 
 
 def test_attack_c_path_never_gated(load):
@@ -193,9 +193,9 @@ def test_attack_stage1_rejects_gated_c_record(load):
     assert "schema_violation" in bad.reasons
 
 
-# ---------------------------------------------------------------------------
+
 # 4. quarantine — 이상치가 전체를 중단시키지 않고, 사유 코드가 남는다
-# ---------------------------------------------------------------------------
+
 
 
 def test_attack_quarantine_mixed_reasons_no_halt(load):
@@ -224,9 +224,9 @@ def test_attack_quarantine_mixed_reasons_no_halt(load):
     assert sk.to_json_dict()["margin"] is None
 
 
-# ---------------------------------------------------------------------------
+
 # 5. counts.json — 오염 주입이 실제로 걸리는지
-# ---------------------------------------------------------------------------
+
 
 _ADOPTED = [
     {"image_id": "i1", "defects": [{"defect_code": "2011"}]},
@@ -262,9 +262,9 @@ def test_attack_counts_consistent_tamper_still_detected():
         validate_counts(tampered, _ADOPTED)
 
 
-# ---------------------------------------------------------------------------
+
 # 6. 스펙 T01~T35 실재 대조 — 번호 결손은 곧 커버리지 결손
-# ---------------------------------------------------------------------------
+
 
 
 def test_attack_spec_test_numbers_all_present():
@@ -284,9 +284,9 @@ def test_attack_g0_check_ids_all_present_in_loader():
     assert not missing, f"G0 검사 ID 결손: {missing}"
 
 
-# ===========================================================================
+
 # 이하 회귀 가드 — 실행으로 재현했던 결함이 다시 새지 않는지 (finding 번호 참조)
-# ===========================================================================
+
 
 
 def test_finding1_inspection_method_column_accepted(tmp_path):

@@ -68,11 +68,11 @@ SCOPE_NOTE = ("사전실험(분리형) 참여자별 분석이다. 통합형 본�
 CUMULATIVE_BYTES_BASIS = "up_plus_down__down_copied_from_up"
 
 #: 그 분모가 무엇인지. 사람이 읽는 보고 문장과 기계가 읽는 필드에 같은 문구로 들어간다.
-#:
-#: **변경 이력은 여기 넣지 않는다.** 이 상수는 매 보고와 산출 필드에 그대로 찍히므로
+
+#: 변경 이력은 여기 넣지 않는다. 이 상수는 매 보고와 산출 필드에 그대로 찍히므로
 #: "무엇을 바꾸지 않았다" 같은 그때의 진술을 넣으면 다음 판에서 조용히 거짓이 된다.
 #: 이 규약을 세운 커밋은 계산과 기존 수치를 바꾸지 않았다 — 그 사실은 커밋 메시지와 위
-#: 모듈 독스트링에 있다. 상수에는 **지금 무엇이 참인지**만 둔다.
+#: 모듈 독스트링에 있다. 상수에는 지금 무엇이 참인지만 둔다.
 CUMULATIVE_BYTES_NOTE = (
     "분모는 상향+하향이다. 상향은 기록된 교환 배열 원소의 바이트 합이고 직렬화 헤더·전송 "
     "오버헤드를 포함하지 않는다. 하향은 따로 재지 않았다 — 원장의 bytes_down 에 상향과 같은 "
@@ -184,12 +184,12 @@ class ParticipantGainReport:
     small_client: str
     caveats: tuple[str, ...] = field(default=())
 
-    # --- ① 클라이언트별 참여 이득 -------------------------------------------
+    # ① 클라이언트별 참여 이득
     @property
     def per_client(self) -> dict[str, Delta]:
         return {g.client_id: g.delta for g in self.gains}
 
-    # --- ② 평균 이득 --------------------------------------------------------
+    # ② 평균 이득
     @property
     def mean_gain(self) -> Delta:
         if not self.gains:
@@ -198,7 +198,7 @@ class ParticipantGainReport:
         base_mean = sum(g.solo for g in self.gains) / len(self.gains)
         return Delta(abs_mean, base_mean)
 
-    # --- ③ 최소 이득 --------------------------------------------------------
+    # ③ 최소 이득
     @property
     def min_gain(self) -> tuple[str, Delta] | None:
         """가장 손해 보는 참여자와 그 크기. **평균이 가려 주는 값이라 별도로 뗀다.**"""
@@ -207,7 +207,7 @@ class ParticipantGainReport:
         worst = min(self.gains, key=lambda g: g.delta.absolute)
         return worst.client_id, worst.delta
 
-    # --- ④ 소규모 클라이언트 이득 -------------------------------------------
+    # ④ 소규모 클라이언트 이득
     @property
     def small_client_gain(self) -> Delta | None:
         """RQ2 의 직접 답."""
@@ -216,7 +216,7 @@ class ParticipantGainReport:
                 return g.delta
         return None
 
-    # --- ⑤ 이득 양수 비율 ----------------------------------------------------
+    # ⑤ 이득 양수 비율
     @property
     def positive_ratio(self) -> float:
         if not self.gains:
@@ -228,7 +228,7 @@ class ParticipantGainReport:
         """손해 본 참여자. **있으면 그대로 보고한다.** 숨기면 RQ2 이 무의미해진다."""
         return tuple(g.client_id for g in self.gains if not g.positive)
 
-    # --- ⑦ 라운드별 궤적 ----------------------------------------------------
+    # ⑦ 라운드별 궤적
     def first_positive_round(self, client_id: str) -> int | None:
         """몇 라운드부터 이득이 나는가."""
         for p in sorted(self.trajectory, key=lambda x: x.round):
@@ -236,7 +236,7 @@ class ParticipantGainReport:
                 return p.round
         return None
 
-    # --- ⑧ 통신량 대비 이득 -------------------------------------------------
+    # ⑧ 통신량 대비 이득
     def gain_per_mb(self) -> dict[str, float | None]:
         """참여 비용 대비 효용. 누적 통신 바이트가 0이면 정의되지 않는다.
 
@@ -285,7 +285,7 @@ class ParticipantGainReport:
         }
 
 
-# --- 클라이언트 귀속 분해 -----------------------------------------------------
+# 클라이언트 귀속 분해
 
 def attribute_by_client(
     per_image: Mapping[str, float],
@@ -304,7 +304,7 @@ def attribute_by_client(
     return out
 
 
-# --- 단일 진입점 ---------------------------------------------------------------
+# 단일 진입점
 
 def build_participant_gain_report(
     federated: Mapping[str, float],
@@ -412,7 +412,7 @@ def _trajectory_from_atomic(
     return tuple(out)
 
 
-# --- 보고 ---------------------------------------------------------------------
+# 보고
 
 def format_report(report: ParticipantGainReport) -> str:
     """사람이 읽는 표. **전체 평균 하나만 싣지 않는다**(§6-1)."""

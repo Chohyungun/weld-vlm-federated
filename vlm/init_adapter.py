@@ -183,7 +183,7 @@ def read_initial_cache(cache_path: str | Path, *, model_id: str, seed: int, revi
 
     실행기가 연합 칸의 앞 산출물을 되짚을 때(초기 어댑터 digest 의 대조) 같은 규칙으로 읽으려고 따로 꺼냈다.
     """
-    # **캐시를 조건 없이 믿지 않는다.** 다른 모델·다른 시드로 만든 파일을 조용히
+    # 캐시를 조건 없이 믿지 않는다. 다른 모델·다른 시드로 만든 파일을 조용히
     # 재사용하면 "동일 출발"이 파일 이름 하나에 걸리게 된다 — 이번 사고와 같은
     # 종류의 침묵이다. 곁의 proof 가 신원을 들고 있으므로 대조한다.
     proof_p = Path(cache_path).with_suffix(".proof.json")
@@ -216,7 +216,7 @@ def read_initial_cache(cache_path: str | Path, *, model_id: str, seed: int, revi
         keys = list(loaded.files)
         arrays = [loaded[k] for k in keys]
     if proof_p.exists():
-        # proof 를 **읽은 배열과** 결속한다 — 배열 파일만 바뀌면 옛 proof 가 그대로 통과해 새 배열이 공통
+        # proof 를 읽은 배열과 결속한다 — 배열 파일만 바뀌면 옛 proof 가 그대로 통과해 새 배열이 공통
         # 출발점이 된다. 본실험은 세 증빙이 모두 있어야 하고, 다른 목적은 있는 증빙을 모두 맞댄다.
         _check_proof_binding(json.loads(proof_p.read_text(encoding="utf-8")), arrays, keys,
                              required=(purpose == "main"), where=str(cache_path))
@@ -270,7 +270,7 @@ def assert_same_start(proofs: dict[int, InitProof | dict]) -> None:
            [round(x, 9) for x in ref.get("tensor_digest", [])]:
             bad.append(f"c{c}: tensor_digest {p.get('tensor_digest')} != "
                        f"c{ref_c} {ref.get('tensor_digest')}")
-        # G2-4 — 계산해 두고 비교하지 않던 값(80번 F14). 한 줄에 전 텐서를 덮는다.
+        # G2-4 — 계산해 두고 비교하지 않던 값. 한 줄에 전 텐서를 덮는다.
         if round(float(p.get("l2", -1.0)), 9) != round(float(ref.get("l2", -2.0)), 9):
             bad.append(f"c{c}: l2 {p.get('l2')} != c{ref_c} {ref.get('l2')}")
         if int(p.get("n_tensors", -1)) != int(ref.get("n_tensors", -2)):

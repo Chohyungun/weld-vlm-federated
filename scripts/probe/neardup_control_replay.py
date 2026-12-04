@@ -141,7 +141,7 @@ def main() -> int:
     snap = REPO / args.snapshot
     rows = eval_rows(read_manifest(snap))
     prov = load_provenance(snap / "tiles.csv")
-    # 제외 목록은 재채점과 **같은 함수**로 읽는다 — 중복을 거부하고 파일 바이트의 sha256 을 낸다.
+    # 제외 목록은 재채점과 같은 함수로 읽는다 — 중복을 거부하고 파일 바이트의 sha256 을 낸다.
     excluded, list_meta = load_exclusion(args.exclude)
     artifact = json.loads(args.rescore_artifact.read_text(encoding="utf-8"))
 

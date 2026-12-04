@@ -93,9 +93,9 @@ class ResumeIdentity:
     loader_reseed_per_epoch: bool = False
     loader_seed: int | None = None
     profile: str = ""
-    #: 아래 셋은 **학습 정책의 판**이다. 값이 아니라 판을 적는다 — 같은 seed·같은 예산이어도
+    #: 아래 셋은 학습 정책의 판이다. 값이 아니라 판을 적는다 — 같은 seed·같은 예산이어도
     #: 정책이 다르면 다른 프로토콜이고, 이어 가면 회계는 맞는데 궤적이 섞인다.
-    #:
+
     #: 기본값이 빈 문자열인 이유는 뒤호환이다. `_load_one` 이 `ResumeIdentity(**dict)` 로
     #: 되살리므로 이 필드가 없던 체크포인트는 `""` 가 되고, 값을 채우는 새 실행과 **자동으로
     #: 어긋나 거부된다**(`mismatch` 가 전 필드를 본다). 검출 쪽은 세 값을 비우므로 영향이 없다.
@@ -252,7 +252,7 @@ class ResumeCheckpointer:
         # trainer에서 재개 이전 누적값을 복원한 뒤 계속 센다.
         if hasattr(trainer, "n_optimizer_updates"):
             payload["optimizer_updates"] = int(trainer.n_optimizer_updates)
-        # 8-3: 실제 적용 수. **미상이면 키를 쓰지 않는다** — 0 을 쓰면 다음 재개가 그것을
+        # 8-3: 실제 적용 수. 미상이면 키를 쓰지 않는다 — 0 을 쓰면 다음 재개가 그것을
         # 확정값으로 읽어 "전 스텝 스킵" 처럼 보인다(`round_runner` 의 applied_known).
         if getattr(trainer, "applied_known", True) and hasattr(trainer, "n_optimizer_updates_applied"):
             payload["optimizer_updates_applied"] = int(trainer.n_optimizer_updates_applied)
@@ -273,7 +273,7 @@ class ResumeCheckpointer:
         with open(tmp, "rb+") as fh:
             os.fsync(fh.fileno())
         if final.exists():
-            # 같은 이름이 이미 있으면 **그 파일을 건드리지 않고** 새 이름으로 저장한다 — 기존 체크포인트는 지우지도
+            # 같은 이름이 이미 있으면 그 파일을 건드리지 않고 새 이름으로 저장한다 — 기존 체크포인트는 지우지도
             # 옮기지도 않고 재개 후보에서도 빠지지 않는다(결정표 8번). 찢어져 건너뛴 최신본 자리에 다시 저장할 때가
             # 이 경우다. 새 이름 `resume_epNNNN.rKKK.pt` 는 같은 epoch 의 옛 이름보다 뒤로 정렬되어 먼저 읽히고,
             # 교체 한 번(`os.replace(tmp, …)`)이 실패하거나 그 사이에 죽어도 옛 파일은 후보로 남는다.

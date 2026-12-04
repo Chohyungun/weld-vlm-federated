@@ -210,7 +210,7 @@ def main() -> None:
         " (실측: 배치가 다르면 같은 프롬프트도 다른 문장이 나온다).",
     ]
 
-    # ---- (c) 판정추론 --------------------------------------------------
+    # (c) 판정추론
     print(f"[1/4] (c) 골격 {args.n_c}건 생성")
     sks = sg.generate_corpus_skeletons(table, seed=0, total=args.n_c, cap=40,
                                        inspection_method="RT")
@@ -234,7 +234,7 @@ def main() -> None:
     passed_c = [r for r, res in zip(survivors, st1.results) if res.ok]
     after_c = Counter(r.get("sample_bucket") or "n/a" for r in passed_c)
 
-    # ---- (b) QA -------------------------------------------------------
+    # (b) QA
     print(f"[4/4] (b) QA {args.n_b}건")
     passages = load_passages(args.n_b)
     recs_b: list[dict] = []
@@ -268,7 +268,7 @@ def main() -> None:
                                               pilot=True, stages={})
         b_report["blocked"] = "원문 구절 없음 — 파싱 산출물 부재"
 
-    # ---- 2단계 --------------------------------------------------------
+    # 2단계
     if args.judge_model:
         notes.append(f"2단계 Judge: {args.judge_model}")
     else:

@@ -416,19 +416,8 @@ def policy_identity() -> dict:
             "system_prompt_sha256": hashlib.sha256(JUDGE_SYSTEM_V2.encode("utf-8")).hexdigest()}
 
 
-# v7 is an explicit new API. The v5/v6 names above retain their old behaviour.
-# The four canonical functions live in a byte-identical, separately fingerprinted
-# transplant of the evaluation reference (supplement 7: absence-claim clause scope,
-# attribute uncertainty and distributive counts, revised after the independent
-# review; then the gap fixes the v8 deterministic layer exposed: relation
-# uncertainty, wider knowledge negation, the band exception and shared zones; then
-# the independent review of those fixes: an excepted absence is checked against
-# what is left, a band exception only right before its subject, a name right after
-# a zone keeps that zone, and '볼' only at a word start; then the over-wide probes of
-# that review: an absence that excepts only names is checked against the whole
-# image; then the exception list reads names with '들 · 결함', zones with '영역 ·
-# 부분' and the separators '· ㆍ / 이나', and the attribute nouns gain the widened
-# visual words); do not tune against a probe here.
+# v7 uses the separately fingerprinted evaluation reference.
+# Keep v5/v6 behavior and the reference bytes unchanged.
 V7_VERSION = "image_report_judge_v7_20261016_0b5a3fd4"
 V7_REFERENCE_COMMIT = "0b5a3fd4"
 V7_REFERENCE_SHA256 = "be4439797a54d347af81ee4055774cf985d75af13f0fba8d1390e906404494f7"
@@ -675,17 +664,11 @@ JUDGE_SYSTEM_V8 = (
 )
 
 
-# v8 category rules for what the two model questions do not cover. Each rule is a
-# closed marker list drawn from its category definition: generated reports use only
-# defect names, digit counts, coarse zones and the fixed contract sentences, so none
-# of these markers has a legitimate place in them. The fixed contract sentences and
-# clauses that say something cannot be known (`_knowledge_end_v8`, up to the end of
-# that predicate word) are exempt; a marker anywhere else rejects the row. A quoted
-# claim right before such a clause ('…이어져 있다고 볼 수는 없다') is exempt only from
-# the relation markers of its predicate and the word '하나로': a cause, verdict, size
-# or attribute word inside it, and a relation modifying its argument, still count.
-# The cause list's later words (process verbs, cause nouns and connectives) are read
-# only at the head of a word; '의해 · 의한 · 의하여' not right after '주석에 · 표시에'.
+# v8 rejects category markers outside fixed contracts and knowledge-negation spans.
+# A quoted negated relation exempts only its relation markers and '하나로';
+# cause, verdict, size and attribute markers inside it still count.
+# Process/cause/connective markers require a word start. Exclude '의해/의한/의하여'
+# immediately after '주석에/표시에'.
 V8_RELATION = re.compile(
     r"이어져|이어진|이어지|연결|나란히|가까이|가깝|인접|겹쳐|겹친|겹치|사이에|따라(?!서)|둘러|교차|맞닿|닿아|닿은|붙어|"
     r"모여|몰려|군집|무리를|늘어서|줄지어|일직선|한\s*줄|반복|띠\s*모양|떨어져|접해")

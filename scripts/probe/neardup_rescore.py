@@ -211,7 +211,7 @@ def seed_caches(root: Path, n: int, artifact: str, log) -> tuple[dict, dict, lis
     gold = {i: pop.gold_boxes.get(i, []) for i in pop.eval_ids}
     caches, checks = {}, {}
     for tag in TAGS:
-        # **하한 tier 의 원시 레코드**다(운용점 0.25 가 아니라 export 하한 0.01).
+        # 하한 tier 의 원시 레코드다(운용점 0.25 가 아니라 export 하한 0.01).
         # mAP 는 임계 독립 지표라 곡선 전 구간이 필요하고, CI 생성기도 같은 파일을 읽는다.
         src = raw_record_path(params, tag)
         recs = read_records(src.read_text(encoding="utf-8").splitlines())
@@ -320,7 +320,7 @@ def main() -> int:
     for n in seeds:
         print(f"시드 {n}")
         caches, checks, ids, extra = seed_caches(root, n, args.artifact, print)
-        # 목록에 평가 모집단 밖 ID 가 있으면 **아무것도 제외하지 않고 지나간다.** 목록 장수와
+        # 목록에 평가 모집단 밖 ID 가 있으면 아무것도 제외하지 않고 지나간다. 목록 장수와
         # 실제 적용 수가 조용히 갈라지므로 여기서 멈춘다. 빈 목록도 실수로 보고 막는다.
         defect_of = {r["image_id"]: is_defect(r["has_defect"]) for r in extra["pop"].rows}
         outside = sorted(excluded - set(ids))
@@ -365,7 +365,7 @@ def main() -> int:
             elif ctl_meta["signature"] != ref_ctl["signature"]:
                 # 서명이 다르면 "b 번째 추첨이 세 시드에서 같은 장을 뺀다" 가 성립하지 않는다.
                 raise SystemExit(f"시드 {n}: 대조 칸 서명이 시드 {seeds[0]} 과 다르다")
-            # 씨앗을 시드마다 같게 둔다 — b 번째 추첨이 세 시드에서 **같은 장을 뺀다.**
+            # 씨앗을 시드마다 같게 둔다 — b 번째 추첨이 세 시드에서 같은 장을 뺀다.
             # 그래야 시드 평균 회복률의 귀무분포도 b 번째끼리 묶어 낼 수 있다.
             is_defect = np.array(
                 [defect_of.get(i, False) for i in ids], dtype=bool)
@@ -496,7 +496,7 @@ def seed_draw_curves(caches, mask, gmap, n_groups, n_resamples, log, label) -> d
     t0 = time.perf_counter()
     for b in range(n_resamples):
         drawn = rng.multinomial(n_groups, p)[gmap]
-        # 추첨은 **한 번**이다. 같은 중복도를 두 팔이 나눠 쓴다 — 짝지어야 차이의 구간이 선다.
+        # 추첨은 한 번이다. 같은 중복도를 두 팔이 나눠 쓴다 — 짝지어야 차이의 구간이 선다.
         for arm, w in (("before", drawn), ("after", drawn * mask)):
             m = {t: weighted_map(caches[t], w)[0] for t in TAGS}
             r, d = recovery_of(m)
@@ -562,7 +562,7 @@ def control_cells(pop, excluded: frozenset[str], snapshot: Path) -> tuple[dict, 
         raise SystemExit(f"출처 미상 {missing}장 — tiles.csv 가 평가 모집단을 덮지 못한다")
     cells = {f"{k[0]}|{k[1]}": {"n": len(v), "n_dropped": n_drop[k]}
              for k, v in sorted(members.items())}
-    # **칸 서명** — 시드마다 같은 추첨을 쓴다는 주석이 성립하려면 칸 키·칸 안 순서·제외 수가
+    # 칸 서명 — 시드마다 같은 추첨을 쓴다는 주석이 성립하려면 칸 키·칸 안 순서·제외 수가
     # 시드 사이에서 같아야 한다. ID·묶음 사상이 같아도 원천 행 순서가 달라지면 깨진다.
     return members, n_drop, {"cells": cells, "signature": cells_signature(members, n_drop)}
 
@@ -690,7 +690,7 @@ def control_summary(control: dict[int, dict], per_seed: dict[int, dict], seeds, 
     out["recovery_mean_over_seeds"] = _against_control(
         mean_curve, float(np.mean([per_seed[n]["recovery_after"] for n in seeds])))
 
-    # **맞추지 않은 축이 얼마나 남았나.** 실제 제외 뒤의 값과 대조 추첨 분포를 나란히 둔다.
+    # 맞추지 않은 축이 얼마나 남았나. 실제 제외 뒤의 값과 대조 추첨 분포를 나란히 둔다.
     first = seeds[0]
     out["residual_composition"] = {
         "note": ("맞춘 것은 칸별 제외 장수뿐이다. 아래가 대조 추첨에서 실제로 남은 구성이며, "

@@ -32,7 +32,7 @@ from pathlib import Path
 # sm_120/Windows: triton 부재로 torch.compile 이 docling layout 모델에서 치명 오류가 된다
 os.environ.setdefault("TORCHDYNAMO_DISABLE", "1")
 
-#: 후보 원본·추출물 폴더. **기본값을 소스에 박지 않는다** (규약 2-6) — 환경변수나
+#: 후보 원본·추출물 폴더. 기본값을 소스에 박지 않는다 (규약 2-6) — 환경변수나
 #: `--src`/`--dst` 로 받고, 둘 다 없으면 무엇을 줘야 하는지 말하고 멈춘다.
 ENV_SRC, ENV_DST = "WELDFL_CORPUS_SRC", "WELDFL_CORPUS_DST"
 #: 메타데이터에 남기는 경로 표기. 추적 파일이라 실제 경로를 쓰면 적재 위치와 소속이
@@ -43,7 +43,7 @@ META_OUT = REPO / "corpus/parse/extracted_manifest.json"
 
 SCAN_TEXT_THRESHOLD = 50   # 문자/쪽 미만이면 텍스트 레이어 없음으로 본다
 
-# ---- 검사 방식 판정 (inspection_method) -------------------------------------
+# 검사 방식 판정 (inspection_method)
 METHOD_PAT = {
     "RT": re.compile(r"방사선|radiograph|\bRT\b|X-?ray|엑스선", re.I),
     "UT": re.compile(r"초음파|ultrasonic|\bUT\b|phased\s*array|TOFD", re.I),
@@ -52,7 +52,7 @@ METHOD_PAT = {
     "PT": re.compile(r"침투탐상|liquid\s+penetrant|dye\s+penetrant|\bPT\b", re.I),
 }
 
-# ---- 내용 유형 판정 (content_type) ------------------------------------------
+# 내용 유형 판정 (content_type)
 CONTENT_PAT = {
     "허용치수치": re.compile(
         r"(허용|합격기준|판정기준|acceptance\s+criteria|allowable|permissible|max(?:imum)?\s+"
@@ -65,13 +65,13 @@ CONTENT_PAT = {
     "공정": re.compile(r"용접\s*공정|welding\s+process|SMAW|GMAW|GTAW|FCAW|SAW\b|MIG|TIG", re.I),
 }
 
-# ---- 결함 형상 예시 그림 판정 ------------------------------------------------
+# 결함 형상 예시 그림 판정
 # D4 페어가 전량 합성이라 실물 시각 근거가 부족하다. 결함 형상 예시는 따로 표시한다.
 FIGURE_DEFECT_PAT = re.compile(
     r"(기공|균열|슬래그|융합불량|언더컷|용입|결함|defect|porosity|crack|slag|undercut|"
     r"discontinuit|radiograph|macrograph|appearance)", re.I)
 
-# ---- 저작권 등급 (6절 전수 판정 결과를 그대로 옮긴다) -------------------------
+# 저작권 등급 (6절 전수 판정 결과를 그대로 옮긴다)
 # 공개가 아니면 usable_for 는 참고전용으로 고정한다 (작업 명세 7절).
 COPYRIGHT = {
     "applsci-10-08629-v2.pdf": ("공개", "MDPI Applied Sciences 2020, CC BY 오픈액세스 명시"),

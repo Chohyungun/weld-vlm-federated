@@ -39,7 +39,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-# 자료형 규칙은 로더의 **비공개 상수**에서 가져온다 — 두 경로가 같은 칸을 같은 값으로 만들게 하는 대가로
+# 자료형 규칙은 로더의 비공개 상수에서 가져온다 — 두 경로가 같은 칸을 같은 값으로 만들게 하는 대가로
 # 로더 모듈과 결합한다. 그 이름이 바뀌면 이 모듈은 import 에서 멈춘다(조용히 다른 규칙으로 읽지 않는다).
 from data.manifest_io import (_ANN_BOOL, _ANN_FLOAT, _ANN_INT, _MANIFEST_BOOL, _MANIFEST_FLOAT,
                               _MANIFEST_INT, ANNOTATION_COLUMNS, ANNOTATIONS_FILENAME,
@@ -220,14 +220,14 @@ def read_annotations_view(root: Path | str, ids: Iterable[str]) -> pd.DataFrame:
     return _frame(ANNOTATION_COLUMNS, _scan_annotations(root, want), digest)
 
 
-# --------------------------------------------------------------------------------------
+
 # 엄격 경로의 평가 정답 뷰 — 본채점만 부른다
-# --------------------------------------------------------------------------------------
+
 
 _REPO = Path(__file__).resolve().parents[1]
 #: 엄격 경로 평가 정답 뷰의 호출 기록. 거부든 허용이든 호출마다 한 줄이다.
 CALL_LOG: Path = _REPO / "outputs" / "eval_truth_view" / "calls.jsonl"
-#: 승인된 동결본의 닻이 적힌 설정의 저장소 상대 경로. **영수증 커밋에서** `git show` 로 읽는다 — 작업 트리의 설정은 읽지 않는다.
+#: 승인된 동결본의 닻이 적힌 설정의 저장소 상대 경로. 영수증 커밋에서 `git show` 로 읽는다 — 작업 트리의 설정은 읽지 않는다.
 _BASE_CONFIG_PATH = "configs/base.yaml"
 #: 영수증 커밋의 조상 관계와 등록 바이트를 묻는 저장소. 워크트리는 ref 를 본체와 같이 쓴다.
 _GIT_ROOT: Path = _REPO

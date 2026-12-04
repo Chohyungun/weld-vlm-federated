@@ -127,7 +127,7 @@ def max_matching(gold: Sequence[Box], pred: Sequence[Box]) -> tuple[int, int]:
     if not cand.any():
         return 0, n_boundary
     rows, cols = linear_sum_assignment(-cand.astype(np.int32))
-    # 배정된 쌍 가운데 **후보인 것만** 센다. 나머지 칸이 0 이라 배정은 언제나 min(n, m) 쌍이 된다.
+    # 배정된 쌍 가운데 후보인 것만 센다. 나머지 칸이 0 이라 배정은 언제나 min(n, m) 쌍이 된다.
     return int(cand[rows, cols].sum()), n_boundary
 
 

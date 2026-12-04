@@ -79,7 +79,7 @@ def weighted_fedavg(
 
     # G2-2 ① 유한성 전수. NaN 한 원소가 섞이면 평균 전체가 NaN 이 되고 지표에는
     # `global_l2 = nan` 만 남는다 — 어느 클라이언트의 어느 텐서인지 알 수 없다.
-    # 실측에서 정확히 그 상태가 났다(80번 F3).
+    # 실측에서 정확히 그 상태가 났다.
     for ci, arrays in enumerate(client_arrays):
         for k, arr in zip(keys, arrays):
             if np.issubdtype(arr.dtype, np.floating) and not np.isfinite(arr).all():

@@ -69,14 +69,14 @@ def load(kind: str, model_id: str, adapter: Path | None):
         arrays = [npz[k] for k in npz.files]
         sd = serialize.ndarrays_to_state_dict(arrays, keys, ref)
 
-        # 로드 **전** lora_B 의 노름. peft 는 lora_B 를 0 으로 놓으므로 0 이어야 한다.
+        # 로드 전 lora_B 의 노름. peft 는 lora_B 를 0 으로 놓으므로 0 이어야 한다.
         before = _lora_b_norm(model)
         res = set_peft_model_state_dict(model, sd)
         after = _lora_b_norm(model)
 
-        # **조용한 실패를 막는다.** 키가 안 맞아 아무것도 얹히지 않으면 두 dtype 이 똑같이
+        # 조용한 실패를 막는다. 키가 안 맞아 아무것도 얹히지 않으면 두 dtype 이 똑같이
         # 초기 어댑터가 되고, 출력이 같게 나와 "dtype 이 모델을 바꾸지 않는다" 는 거짓 결론이 된다.
-        #
+
         # `missing_keys` 를 그대로 보면 안 된다. 이 값은 "얹은 state dict 에 없는 **모델 전체
         # 키**" 라서, LoRA 만 담은 사전을 얹으면 비전 인코더·기저 가중치가 전부 들어온다.
         # 처음에 그대로 검사했다가 정상 적재를 막았다 — 가드가 정상 입력을 막은 실제 사례다.
@@ -92,8 +92,8 @@ def load(kind: str, model_id: str, adapter: Path | None):
                 f"어댑터가 실제로 얹히지 않았다 — lora_B 노름 {before:.6f} -> {after:.6f}. "
                 "0 이면 초기 상태이므로 비교가 무의미하다"
             )
-        # 적재 **뒤** 어댑터를 다시 뽑아 키별로 대조한다. 입력 배열의 노름(`param_l2`)은 같은
-        # 배열의 반올림 값이라 **두 기저에 키별로 같은 값이 들어갔음을 증명하지 않는다.**
+        # 적재 뒤 어댑터를 다시 뽑아 키별로 대조한다. 입력 배열의 노름(`param_l2`)은 같은
+        # 배열의 반올림 값이라 두 기저에 키별로 같은 값이 들어갔음을 증명하지 않는다.
         # `lora_B` 노름이 양수라는 것도 "지정한 체크포인트를 읽었다" 는 출처 증명이 아니다.
         back = get_peft_model_state_dict(model)
         digest = _sd_digest(back)
@@ -170,7 +170,7 @@ def compare(a: list[dict], b: list[dict]) -> dict:
             "첫_불일치_위치": first,
             "공통_접두_비율": (round(first / max(len(x["token_ids"]), 1), 3)
                         if first is not None else 1.0),
-            # **자르지 않는다.** 160자로 자른 판에서는 갈린 장의 JSON 이 잘려 필드 파싱이
+            # 자르지 않는다. 160자로 자른 판에서는 갈린 장의 JSON 이 잘려 필드 파싱이
             # 대부분 실패했다(8장 중 8장, 6장 중 4장). 완성 출력의 필드를 대조하지 못하면
             # "무엇이 달랐나" 에 답할 수 없다 — 첫 불일치 위치만으로 좌표·코드를 구별하면 안 된다.
             "text_4bit": x["text"] if not eq else None,
@@ -213,7 +213,7 @@ def main() -> int:
         # 입력 배열은 같아야 한다(같은 파일을 읽었다).
         assert a["param_l2"] == b["param_l2"], "두 실행이 다른 어댑터 파일을 읽었다"
         assert a["n_keys"] == b["n_keys"], "적재된 어댑터 키 수가 다르다"
-        # 적재 뒤 재추출 지문. **여기서 갈리면 같은 어댑터가 아니다.** 다만 기저 dtype 이
+        # 적재 뒤 재추출 지문. 여기서 갈리면 같은 어댑터가 아니다. 다만 기저 dtype 이
         # 다르면 어댑터 텐서 dtype 도 달라질 수 있어, 갈렸을 때 곧 오류로 단정하지 않고 적는다.
         same = a["reextracted_digest"] == b["reextracted_digest"]
         print(f"  적재 뒤 재추출 지문: 4bit {a['reextracted_digest']} · "

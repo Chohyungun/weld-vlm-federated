@@ -63,9 +63,9 @@ CLIENTS = ("C1", "C2", "C3")
 SEED1 = 20260828
 
 
-# --------------------------------------------------------------------------
+
 # 등록값 로드 — configs 가 정본이고, 미등록이면 할 수 있는 것만 한다
-# --------------------------------------------------------------------------
+
 
 def registered_seeds() -> dict[int, int | None]:
     """{시드 번호: base_seed 또는 None(미등록)}.
@@ -184,9 +184,9 @@ def _ledger(seed_no: int, stage: str, **kw) -> None:
                             ensure_ascii=False) + "\n")
 
 
-# --------------------------------------------------------------------------
+
 # 스테이지
-# --------------------------------------------------------------------------
+
 
 def stage_views() -> None:
     """학습 뷰 4벌 — 시드와 무관하므로 한 번만. 하드링크라 원본 무변경."""
@@ -319,10 +319,10 @@ def _flwr_run_config(seed_no: int, *, cell: str, rounds: int, local_epochs: int,
 
 #: SuperLink 연결 설정 — flwr 1.33 이 pyproject 의 [tool.flwr.federations] 를 사용자
 #: 레벨 저장소로 이관해 버리므로(첫 flwr run 이 pyproject 를 재작성했다, 실측) 값이
-#: 저장소 밖에 살게 된다. 매 실행 명시해 **여기(버전 관리)가 정본**이 되게 한다.
+#: 저장소 밖에 살게 된다. 매 실행 명시해 여기(버전 관리)가 정본이 되게 한다.
 #: GPU 1.0 = 클라이언트 동시성 1 — VLM 은 물론 검출도 batch 32 에서 7.7GB 라
 #: 두 클라이언트를 동시에 못 올린다.
-#: 키는 flwr 1.33 `SimulationConfig` proto 필드명(`-`→`_`)의 **평탄** 형식이다.
+#: 키는 flwr 1.33 `SimulationConfig` proto 필드명(`-`→`_`)의 평탄 형식이다.
 #: 구판 pyproject 의 `options.backend.client-resources.…` 중첩 형식을 그대로 넘기면
 #: "Unknown simulation config field(s)" 로 거부된다 — 시드 1 ④ 진입에서 실측.
 #: 형식 검증은 tests/test_fl_round_wiring.py 가 flwr 자체 파서로 한다.
@@ -359,7 +359,7 @@ def _flwr_run(run_config: str, log_path: Path) -> None:
     """정식 진입점. pyproject [tool.flwr] 의 등록 앱을 CLI 로 띄운다."""
     import os
 
-    # 실행 파일은 **이 인터프리터의 venv** 에서 찾는다(`_flwr_exe`). 분리 launcher 는 venv 의
+    # 실행 파일은 이 인터프리터의 venv 에서 찾는다(`_flwr_exe`). 분리 launcher 는 venv 의
     # python.exe 를 직접 띄우므로 Scripts 디렉터리가 PATH 에 없고, 맨 이름 "flwr" 는
     # FileNotFoundError(WinError 2)로 죽는다 — 시드 1 ③ 완주 직후 ④ 진입에서 실측.
     # preflight 는 `uv run` 이 PATH 를 채워 줘서 지나갔다(환경 차이가 숨긴 결함).
@@ -387,7 +387,7 @@ def _flwr_run(run_config: str, log_path: Path) -> None:
         # 알려진 프레임워크 결함 1건만 1회 자가 복구한다: 상주 SuperLink 가 cp949 환경에서
         # 떠 있으면 그 자식(시뮬 프로세스)이 pyproject 의 한글에서 UnicodeDecodeError 로
         # 죽는다(exit 700, 실측). 데몬을 내리면 다음 flwr run 이 UTF-8 환경에서 새로 띄운다.
-        # **이 시그니처가 아니면 재시도하지 않는다** — 우회 금지.
+        # 이 시그니처가 아니면 재시도하지 않는다 — 우회 금지.
         if "UnicodeDecodeError: 'cp949'" in text and "install_from_fab" in text:
             print("  상주 SuperLink 의 cp949 환경 결함 감지 — 데몬 재기동 후 1회 재시도",
                   flush=True)
@@ -485,9 +485,9 @@ def cmd_chain(seed_no: int) -> None:
     print(f"시드 {seed_no} 검출 3칸 완주", flush=True)
 
 
-# --------------------------------------------------------------------------
+
 # detections.jsonl — 13_spec_D §2-3 원시 출력 계약
-# --------------------------------------------------------------------------
+
 
 def _export_targets(seed_no: int) -> list[tuple[str, Path]]:
     sd = _seed_dir(seed_no)

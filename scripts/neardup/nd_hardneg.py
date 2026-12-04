@@ -33,7 +33,7 @@ SEEDS = W / "hardneg_seeds.json"
 CANDS = W / "hardneg_candidates.csv"
 LABELS = W / "hardneg_labels.json"
 
-#: 씨앗 — 적대 검증에서 **사람이 확대해 보고** 다른 프레임으로 확정한 쌍들. (파일, 행 번호).
+#: 씨앗 — 적대 검증에서 사람이 확대해 보고 다른 프레임으로 확정한 쌍들. (파일, 행 번호).
 #: 행 번호는 그 파일의 0-기준이며 식별자가 아니다. 이 목록은 늘어난다.
 SEED_ROWS: dict[str, list[int]] = {
     "feat3_cross_eval_vs_trainval.csv": [181, 1435, 2135, 2215, 2380],

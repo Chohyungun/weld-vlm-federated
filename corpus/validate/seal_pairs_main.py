@@ -122,10 +122,10 @@ def _check(name: str, code: int | None, *, findings=(), limited=(), broken=(),
     row = {"검사": name, "상태": state, "통과": state == PASS,
            # 옛 소비자를 위해 남긴 불리언이다. 판정의 정본은 `상태` 다.
            "범위제한": state == LIMITED,
-           # **상태와 별개로** 미대조 축이 있었는지를 남긴다. 상태만 보면 적발인 검사의 범위 제한이
+           # 상태와 별개로 미대조 축이 있었는지를 남긴다. 상태만 보면 적발인 검사의 범위 제한이
            # 최종 층에서 사라진다 — 판정을 올리는 것과 사실을 버리는 것은 다르다(교차 검수 I-4).
            "미대조_있음": bool(limited),
-           # 사유는 보고로 나간다. **여기서 절대경로를 감춘다** — 잡는 자리가 아니라 적는 자리에서 해야
+           # 사유는 보고로 나간다. 여기서 절대경로를 감춘다 — 잡는 자리가 아니라 적는 자리에서 해야
            # 표준오류 꼬리든 예외 문구든 빠짐없이 지난다(개발규약 2-6).
            "종료코드": code, "사유": [_scrub(str(x)) for x in (*broken, *findings, *limited)]}
     if summary is not None:
@@ -135,9 +135,9 @@ def _check(name: str, code: int | None, *, findings=(), limited=(), broken=(),
     return row
 
 
-#: 독립 대조기의 보고에 **반드시** 있어야 하는 필드. 그 모듈은 어느 경로로 끝나든 이 넷을 싣는다
+#: 독립 대조기의 보고에 반드시 있어야 하는 필드. 그 모듈은 어느 경로로 끝나든 이 넷을 싣는다
 #: (`scripts/probe/pairs_independent.py` 의 머리말과 `main()` 끝의 `sealable` 대입 주석).
-#: 없는 보고는 그 모듈의 산출로 받지 않는다. **줄 번호로 가리키지 않는다** — 판본마다 밀린다.
+#: 없는 보고는 그 모듈의 산출로 받지 않는다. 줄 번호로 가리키지 않는다 — 판본마다 밀린다.
 INDEPENDENT_FIELDS = ("mismatch", "coverage", "not_compared", "sealable")
 
 
@@ -161,15 +161,15 @@ def _independent(rep: dict, code: int | None) -> dict:
         return {"broken": [f"보고에 계약 필드가 없다: {missing}"]}
     coverage = rep["coverage"]
     if coverage == "none":
-        # `--pairs` 를 주지 않은 실행의 표지다. 관문은 **늘** 주므로, 이 보고가 왔다면 우리가 부른 실행이
-        # 아니다. 범위가 좁았던 것이 아니라 **대조를 한 건도 하지 않은 것**이라 범위 제한으로 내리지 않는다.
+        # `--pairs` 를 주지 않은 실행의 표지다. 관문은 늘 주므로, 이 보고가 왔다면 우리가 부른 실행이
+        # 아니다. 범위가 좁았던 것이 아니라 대조를 한 건도 하지 않은 것이라 범위 제한으로 내리지 않는다.
         return {"broken": [f"대조하지 않은 보고다(coverage {coverage}) — 관문은 --pairs 를 준다"]}
     findings, limited = [], []
     if rep["mismatch"]:
         # `blocking` 이 아니라 `mismatch` 를 본다. 허용 범주로 비운 불일치도 불일치다.
         findings.append(f"불일치 {sorted(rep['mismatch'])}")
     if coverage != "full":
-        # **`elif` 가 아니다.** `mismatch` 와 `not_compared` 는 서로 독립이고 그 대조기는 둘을 함께 낸다.
+        # `elif` 가 아니다. `mismatch` 와 `not_compared` 는 서로 독립이고 그 대조기는 둘을 함께 낸다.
         # 앞서 `elif` 였던 탓에 한 보고가 둘을 들고 오면 범위 제한이 지워졌다(교차 검수 I-4).
         # 상태는 적발이 맞다 — 지워지면 안 되는 것은 기계가 읽으라고 만든 사실이다.
         limited.append(f"대조 못 한 축 {rep['not_compared']}")
@@ -237,7 +237,7 @@ def check(build: Path, snap: Path, root: Path, out_dir: Path) -> dict:
         code, rep, err = _run([str(INDEPENDENT), "--manifest-dir", str(snap), "--limits", str(limits_csv),
                                "--label-map", str(LABEL_MAP), "--pairs", str(build), "--out", str(out_dir)])
         # 대조기가 입력 계약 위반(`InputContractError` — 계약서의 파일별 해시·지문·구성원·줄 꼴이 어긋남)으로
-        # 멈추면 `main()` 이 예외를 잡지 않아 표준 출력에 보고가 없고 종료 1 로 끝난다. 그 경우가 **이 갈래**다 —
+        # 멈추면 `main()` 이 예외를 잡지 않아 표준 출력에 보고가 없고 종료 1 로 끝난다. 그 경우가 이 갈래다 —
         # 범위 제한이 아니라 `실행실패` 로 받는다. 입력을 믿을 수 없어 대조가 시작되지 못한 것이다.
         if rep is None:
             results.append(_check("pairs_independent", code, broken=["보고를 읽지 못했다", err]))
@@ -248,10 +248,10 @@ def check(build: Path, snap: Path, root: Path, out_dir: Path) -> dict:
                                                                    "not_compared", "counts_note")},
                                   out=_rel(out_dir)))
 
-    # **적발·실행 실패가 범위 제한보다 앞선다.** `all`·`any` 로 합치면 적발이 범위 제한으로 내려가고,
+    # 적발·실행 실패가 범위 제한보다 앞선다. `all`·`any` 로 합치면 적발이 범위 제한으로 내려가고,
     # 최종 상태만 읽는 쪽이 종료 코드 2 를 "적발은 없었다" 로 읽는다(외부 검토 §2).
     blocked = [r["검사"] for r in results if r["상태"] in (FOUND, BROKEN)]
-    # 상태가 아니라 **사실**로 센다. 적발로 판정된 검사도 미대조 축이 있었으면 여기 든다.
+    # 상태가 아니라 사실로 센다. 적발로 판정된 검사도 미대조 축이 있었으면 여기 든다.
     limited_checks = [r["검사"] for r in results if r["미대조_있음"]]
     # "대조해서 어긋났다" 와 "검사기가 돌지 못했다" 는 종료 코드가 같아도(둘 다 1) 다른 사실이다.
     broken_checks = [r["검사"] for r in results if r["상태"] == BROKEN]
@@ -266,7 +266,7 @@ def check(build: Path, snap: Path, root: Path, out_dir: Path) -> dict:
         "판정": "통과" if passed else ("불통과" if blocked else "대조 범위 제한"),
         "불통과_검사": blocked,
         "실행실패_검사": broken_checks,
-        # 적발로 판정해도 **범위 제한이 있었다는 사실은 지우지 않는다.**
+        # 적발로 판정해도 범위 제한이 있었다는 사실은 지우지 않는다.
         "범위제한_있음": bool(limited_checks),
         "범위제한_검사": limited_checks,
         # 0 을 "절차가 끝났다" 로 읽지 않게 이 관문이 덮지 않는 것을 산출물이 스스로 말한다.

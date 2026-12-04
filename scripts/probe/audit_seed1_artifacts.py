@@ -61,9 +61,9 @@ def check(items: list[dict], name: str, ok: bool, detail: str) -> bool:
     return ok
 
 
-# --------------------------------------------------------------------------------------
+
 # 1·3 — ②③ meta.json
-# --------------------------------------------------------------------------------------
+
 
 def audit_local_central(run: Path, items: list[dict], batch: int) -> dict:
     out: dict[str, dict] = {}
@@ -102,9 +102,9 @@ def audit_local_central(run: Path, items: list[dict], batch: int) -> dict:
               f"{m.get('budget_fired_at')} (기대 {N - 1})")
         check(items, f"1.{tag}.cudnn_deterministic", gr.get("cudnn_deterministic") is True,
               f"deterministic={gr.get('cudnn_deterministic')} benchmark={gr.get('cudnn_benchmark')}")
-    # 시드는 **파생식의 값**이어야 한다 — `derive_seed(base, round_idx, client_idx)`.
+    # 시드는 파생식의 값이어야 한다 — `derive_seed(base, round_idx, client_idx)`.
     # ②③ 은 R=1 의 퇴화 케이스라 round_idx=0 이고, 클라이언트 번호만 다르다. 그래서
-    # `sep_local_c0` 와 `sep_central` 은 **같은 값이 정상이다**(둘 다 client 0, round 0).
+    # `sep_local_c0` 와 `sep_central` 은 같은 값이 정상이다(둘 다 client 0, round 0).
     from detection.round_runner import derive_seed
 
     base = int(out.get("sep_local_c0", {}).get("seed", 0))
@@ -117,9 +117,9 @@ def audit_local_central(run: Path, items: list[dict], batch: int) -> dict:
     return out
 
 
-# --------------------------------------------------------------------------------------
+
 # 2·5 — 원자 로그 중복
-# --------------------------------------------------------------------------------------
+
 
 def audit_atomic(path: Path, items: list[dict], label: str) -> dict:
     if not path.exists():
@@ -143,9 +143,9 @@ def audit_atomic(path: Path, items: list[dict], label: str) -> dict:
             "client_ids": sorted({r["client_id"] for r in rows})}
 
 
-# --------------------------------------------------------------------------------------
+
 # 4·6 — ④ 회계
-# --------------------------------------------------------------------------------------
+
 
 def audit_fed(run: Path, items: list[dict], batch: int) -> dict:
     fed = run / "fl" / "sep_fed"
@@ -175,7 +175,7 @@ def audit_fed(run: Path, items: list[dict], batch: int) -> dict:
               f"{len(rows)}행 (기대 {R * len(CLIENTS)} = R{R}×클라이언트{len(CLIENTS)})")
         units = {r["fedavg_weight_unit"] for r in rows}
         check(items, "6.weight_unit_single", len(units) == 1, f"단위 {sorted(units)}")
-        # 검출은 가중 == 표본 수다. **단위가 가리키는 값과 기록된 가중이 같은가**(85번 ①).
+        # 검출은 가중 == 표본 수다. 단위가 가리키는 값과 기록된 가중이 같은가(85번 ①).
         lies = [r for r in rows
                 if abs(float(r["fedavg_weight"]) - float(r["num_examples"])) > 1e-6]
         check(items, "6.weight_matches_unit", not lies,
@@ -203,9 +203,9 @@ def audit_fed(run: Path, items: list[dict], batch: int) -> dict:
     return out
 
 
-# --------------------------------------------------------------------------------------
+
 # 7 — 동일 출발
-# --------------------------------------------------------------------------------------
+
 
 def audit_initial(run: Path, items: list[dict]) -> dict:
     cands = {

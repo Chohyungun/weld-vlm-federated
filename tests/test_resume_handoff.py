@@ -40,9 +40,9 @@ def _resume_files(d: Path) -> list[str]:
     return sorted(p.name for p in d.glob("resume_ep*")) if d.is_dir() else []
 
 
-# ==========================================================================
+
 # save_cell_weights — 내구 저장·재로드 검증
-# ==========================================================================
+
 
 def test_저장은_tmp를_거쳐_최종이_되고_meta에_sha256과_배열수를_남긴다(tmp_path):
     r = _result()
@@ -115,9 +115,9 @@ def test_값이_다르게_읽히면_거부한다(monkeypatch, tmp_path):
     assert not (tmp_path / "sep_central.npz").exists()
 
 
-# ==========================================================================
+
 # ②③ — 저장 예외면 재개 파일이 남고, 정상이면 저장·검증 뒤 정리된다
-# ==========================================================================
+
 
 def _drive(monkeypatch):
     calls = []
@@ -276,9 +276,9 @@ def test_resume_root_없이도_돈다(monkeypatch, tmp_path):
     assert (tmp_path / "sep_central.npz").exists()
 
 
-# ==========================================================================
+
 # (c) train_round 단독 호출은 재개 파일을 건드리지 않는다 — 가짜 트레이너
-# ==========================================================================
+
 
 @pytest.fixture
 def fake_trainer(monkeypatch):
@@ -344,9 +344,9 @@ def test_clear_resume_on_success_True_를_명시하는_호출자가_없다():
     assert hits == []
 
 
-# ==========================================================================
+
 # ④ fl/client_det — 응답 직전 정리, 응답 조립이 던지면 남는다
-# ==========================================================================
+
 
 def _client_cfg(tmp_path):
     return {"data_yaml": "d.yaml", "model": "m", "total_epochs": 2, "local_epochs": 2, "base_seed": 7,

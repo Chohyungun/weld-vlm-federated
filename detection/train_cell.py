@@ -328,7 +328,7 @@ def run_central_cell(
         canonical_keys=canonical_keys,
         project=out,
         profile=profile,
-        # ③ 은 학습 풀 전체로 도는 N epoch **단일 런**이다. 본실험에서 가장 긴 검출 런이고
+        # ③ 은 학습 풀 전체로 도는 N epoch 단일 런이다. 본실험에서 가장 긴 검출 런이고
         # 도중에 죽으면 처음부터다. 재개 경로를 켠다 — 채점 대상이 아니다.
         resume_dir=rdir,
         run_id=stamp,

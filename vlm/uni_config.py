@@ -35,7 +35,7 @@ BASE_CONFIG = Path("configs/base.yaml")
 #: 본실험이 쓰거나 읽지 않는 부모 — 리허설 · 진단 루트의 부모(리허설 2판 §5-1)와 파일럿 출력 루트
 #: (`pyproject.toml` 의 `project` 기본값). 작업 트리 루트 기준이다.
 NON_MAIN_PARENTS: tuple[Path, ...] = (Path("outputs/rehearsal_u"), Path("outputs/pilot_c"), Path("outputs/early_check"))
-#: 감독 토큰 기대값의 키 — 참여자 셋이 **정확히** 있어야 한다. 중앙은 셋의 합이다.
+#: 감독 토큰 기대값의 키 — 참여자 셋이 정확히 있어야 한다. 중앙은 셋의 합이다.
 TOKEN_KEYS: tuple[str, ...] = ("C1", "C2", "C3")
 
 
@@ -274,7 +274,7 @@ def main_run_problems(cfg: UniConfig, *, model_id: str | None, model_revision: s
          cfg.chat_template_kwargs)
     same("budget", (num_rounds, local_epochs, total_epochs), (cfg.num_rounds, cfg.local_epochs, cfg.total_epochs))
     same("snapshot_digest", snapshot_digest, cfg.snapshot_digest)
-    # 프로세서 설정과 감독 토큰 기대값도 **등록된 값**이어야 한다 — 전달받은 값이 설정 파일의 것인지 맞댄다.
+    # 프로세서 설정과 감독 토큰 기대값도 등록된 값이어야 한다 — 전달받은 값이 설정 파일의 것인지 맞댄다.
     same("processor_kwargs", None if processor_kwargs is None else dict(processor_kwargs), cfg.processor_kwargs)
     # 예산 비율이 1 보다 작으면 기대값은 그 몫의 행별 토큰 합이다(`vlm.budget.expected_tokens` — 1.0 이면 설정 값 그대로).
     # `token_table` — 연합 서버가 저장소 뿌리 아래의 표를 준다(풀어 놓은 FAB 폴더에는 csv 가 없다). 그때는 등록 지문을 맞댄다.

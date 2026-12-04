@@ -95,9 +95,9 @@ def raw_box(xs, ys) -> tuple[int, int, int, int]:
     return (math.floor(min(xs)), math.floor(min(ys)), math.ceil(max(xs)), math.ceil(max(ys)))
 
 
-# ------------------------------------------------------------------------------------------
+
 # 원본 라벨 읽기 — 규칙 0 · 1 · 3 · 4
-# ------------------------------------------------------------------------------------------
+
 
 def read_raw(labels: Path) -> tuple[dict[int, dict], dict]:
     recs: dict[int, dict] = {}
@@ -140,9 +140,9 @@ def read_raw(labels: Path) -> tuple[dict[int, dict], dict]:
     return recs, {"zips": zips, **acct}
 
 
-# ------------------------------------------------------------------------------------------
+
 # 결함 다각형의 사상 — 규칙 2 · 5 · 6 · 7
-# ------------------------------------------------------------------------------------------
+
 
 def load_iso(label_map: Path) -> tuple[dict[str, str], set[str], dict[str, str]]:
     lm = yaml.safe_load(label_map.read_text(encoding="utf-8"))
@@ -175,9 +175,9 @@ def defects_of(rec: dict, case_to_raw: dict, oos: set, mapping: dict, normals: s
     return out
 
 
-# ------------------------------------------------------------------------------------------
+
 # v1 읽기
-# ------------------------------------------------------------------------------------------
+
 
 def read_csv_rows(p: Path) -> list[dict]:
     with p.open(encoding="utf-8", newline="") as fh:
@@ -207,9 +207,9 @@ def clip_kind(v1box, raw, w: int, h: int, flags: str) -> str:
     raise Stop("2-3 — 상자가 다른데 어느 갈래도 아니다")
 
 
-# ------------------------------------------------------------------------------------------
+
 # 정본 CSV — `_canonical_csv` 와 같은 꼴(LF · QUOTE_MINIMAL · 정렬 키 · 불리언 True/False)
-# ------------------------------------------------------------------------------------------
+
 
 def cell(v) -> str:
     if v is True:
@@ -233,9 +233,9 @@ def write_canonical(rows: list[dict], cols: tuple[str, ...], key: str, path: Pat
     return hashlib.sha256(data).hexdigest()
 
 
-# ------------------------------------------------------------------------------------------
+
 # 본체
-# ------------------------------------------------------------------------------------------
+
 
 def build(args) -> dict:
     from scripts.build_manifest_v0 import CASE_TO_RAW, OUT_OF_LABEL_SPACE  # 명세가 정한 공유
@@ -348,9 +348,9 @@ def build(args) -> dict:
     }
 
 
-# ------------------------------------------------------------------------------------------
+
 # 후보 판과 맞대기 — 바이트, 다르면 칸 단위 값
-# ------------------------------------------------------------------------------------------
+
 
 def compare_candidate(res: dict, cand: Path, out: Path) -> dict:
     split_of = {k: v["split"] for k, v in res["man_by"].items()}
@@ -418,9 +418,9 @@ def _zips_equal(absn: dict, mine: list[dict]):
     return None
 
 
-# ------------------------------------------------------------------------------------------
+
 # 팀원 파일과의 교차 검산 — 겹치는 장 (명세 5-2 · 5-3)
-# ------------------------------------------------------------------------------------------
+
 
 def crosscheck_teammate(res: dict, jsonl: Path, out: Path) -> dict:
     man_by, recs = res["man_by"], res["recs"]
@@ -554,9 +554,9 @@ def crosscheck_teammate(res: dict, jsonl: Path, out: Path) -> dict:
     }
 
 
-# ------------------------------------------------------------------------------------------
+
 # 결정 규칙 표 — 명세 6절
-# ------------------------------------------------------------------------------------------
+
 
 KINDS = ("none", "boundary", "polygon_repair", "both", "empty_bbox")
 

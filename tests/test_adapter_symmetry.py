@@ -46,9 +46,9 @@ def _adapt(defects: list[dict]):
     )
 
 
-# --------------------------------------------------------------------------------------
+
 # 정책 상수 자체
-# --------------------------------------------------------------------------------------
+
 
 def test_policy_is_item_level() -> None:
     """레코드 단위 폐기는 쓰지 않는다. 상수를 바꾸면 아래 시험들이 깨진다."""
@@ -56,9 +56,9 @@ def test_policy_is_item_level() -> None:
     assert DEFECT_ITEM_POLICY != RECORD_LEVEL
 
 
-# --------------------------------------------------------------------------------------
+
 # D7 — 항목 하나가 깨져도 나머지는 산다
-# --------------------------------------------------------------------------------------
+
 
 def test_one_bad_item_does_not_discard_the_record() -> None:
     rep = _adapt([GOOD, BAD_BOX, GOOD2])
@@ -88,9 +88,9 @@ def test_detection_and_unified_drop_the_same_item() -> None:
     assert shared.n_unknown_code == uni.n_unknown_code
 
 
-# --------------------------------------------------------------------------------------
+
 # D8 — 채점 클래스 밖 코드
-# --------------------------------------------------------------------------------------
+
 
 def test_out_of_scope_code_is_dropped_and_counted() -> None:
     rep = _adapt([GOOD, OUT_OF_SCOPE])

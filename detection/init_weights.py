@@ -67,11 +67,11 @@ def _build(pretrained: str, nc: int, seed: int):
     from ultralytics.nn.tasks import DetectionModel, load_checkpoint
 
     # 헤드 난수 초기화 고정 — 동일 출발 증명의 핵심. 공통 진입점을 지난다.
-    #
+
     # 이전 판은 여기서 `torch.manual_seed(seed)` 를 직접 불렀다. 두 가지가 문제였다.
     # (1) 시드 고정 지점이 저장소에 이 한 줄뿐이라, VLM 쪽에 같은 고정이 빠진 것이
     #     아무 눈에도 띄지 않았다 — 그것이 74번 감사 C-1 의 근본 원인이다.
-    # (2) 전역 난수를 **되돌리지 않아** 이 함수를 부른 뒤의 난수 흐름이 호출 위치에
+    # (2) 전역 난수를 되돌리지 않아 이 함수를 부른 뒤의 난수 흐름이 호출 위치에
     #     묶였다. `seeded()` 는 블록을 벗어날 때 원래 상태로 되돌린다.
     with seeded(shared_init_seed(seed)):
         weights, _ = load_checkpoint(pretrained)

@@ -52,7 +52,7 @@ def main() -> int:
     out.append("# M1b: 밴드 규격 타일링 규격 후보 (차선안)\n")
     out.append("라벨 JSON 전수 집계. 밴드 높이 중앙값이 720 미만이어서 분기했다.\n")
 
-    # --- 밴드 높이 (정상 파노라마) --------------------------------------------------
+    # 밴드 높이 (정상 파노라마)
     bands = [
         (max(ys) - min(ys), (min(ys) + max(ys)) / 2 / r.height)
         for r in recs
@@ -63,7 +63,7 @@ def main() -> int:
     heights = [h for h, _ in bands]
     out.append(f"정상 파노라마 밴드 폴리곤 **{len(heights):,}개**\n")
 
-    # --- 결함 폴리곤 (1280×720 크롭 안) ---------------------------------------------
+    # 결함 폴리곤 (1280×720 크롭 안)
     dpolys = [
         (min(ys), max(ys))
         for r in recs

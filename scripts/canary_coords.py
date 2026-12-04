@@ -98,7 +98,7 @@ OUT = Path("outputs/probe_c/canary2_coords")
 MODEL_MAIN = "Qwen/Qwen3.5-4B"        # 본실험 모델
 MODEL_PILOT = "Qwen/Qwen3.5-0.8B"     # 파일럿 모델 — 둘이 갈리면 그 자체가 결과다
 
-#: 규약 판별용 박스. **1000 을 곱해도 둥글지 않게** 골랐다 — 둥근 수 선호가 규약 판별로
+#: 규약 판별용 박스. 1000 을 곱해도 둥글지 않게 골랐다 — 둥근 수 선호가 규약 판별로
 #: 오독되는 것을 막는다(1차 실행에서 실제로 그 위험이 있었다).
 REL_BOXES = [
     (0.237, 0.313, 0.561, 0.688),
@@ -109,7 +109,7 @@ REL_BOXES = [
 #: 대조군용 오답 박스(판별 B). 규약 선호가 정답에서만 나타나는지 확인한다.
 REL_BOX_WRONG = (0.618, 0.121, 0.884, 0.446)
 
-#: 본실험 크기에서 쓰는 박스. y 배율 차가 2.2 % 뿐이라 **분포로** 판정한다.
+#: 본실험 크기에서 쓰는 박스. y 배율 차가 2.2 % 뿐이라 분포로 판정한다.
 #: y 를 넓게 흩어 놓는다 — 상단·중단·하단에서 같은 방향으로 쏠려야 신호다.
 REL_BOXES_MAIN = [
     (0.237, 0.313, 0.561, 0.688), (0.114, 0.142, 0.387, 0.469),
@@ -125,7 +125,7 @@ SIZES_MODECMP = {"modecmp_448": (448, 448), "modecmp_main": (1280, 720),
                  "modecmp_small": (240, 180)}
 
 #: 판별력 = max(|1−x배율|, |1−y배율|). 프로세서 실측으로 고른 크기다.
-#: 배율 차가 큰 것이 **규칙 판별**을 세우고, 항등인 것이 검사기 건전성을 본다.
+#: 배율 차가 큰 것이 규칙 판별을 세우고, 항등인 것이 검사기 건전성을 본다.
 SIZES_RULE = [(240, 180), (272, 208), (224, 224), (320, 200), (200, 360)]
 SIZE_MAIN = (1280, 720)                      # 본실험 전 이미지가 이 크기다
 SIZES_CONTROL = [(896, 896), (640, 480)]     # 리사이즈 항등 — 판별 불가가 정상
@@ -139,7 +139,7 @@ MAX_NEW = 64            # 비생각 모드에서 JSON 한 줄이면 넉넉하다
 MAX_NEW_THINK = 640     # 생각 모드는 사고문 뒤에 답이 온다
 SPACES = ("NORM_1000", "ABS_ORIG", "ABS_RESIZED")
 
-#: 접지 성공 문턱. 어느 해석으로도 이보다 못 겹치면 **물체를 못 찾은 것**이므로 표를
+#: 접지 성공 문턱. 어느 해석으로도 이보다 못 겹치면 물체를 못 찾은 것이므로 표를
 #: 주지 않는다. 1차 교정본에서 이미지 폭을 넘는 엉터리 박스가 한 표를 던졌다.
 GROUND_IOU = 0.30
 #: 상정 캔버스가 최근접 후보와도 이만큼 넘게 어긋나면 표를 주지 않는다 — 규약이 다른 것이
@@ -185,10 +185,10 @@ def resized_dims(inputs, patch: int) -> tuple[int, int] | None:
     return gw * patch, gh * patch
 
 
-#: `bbox_2d` 의 **`2` 가 첫 숫자로 잡히는** 사고가 1차 실행에서 났다. 배열을 먼저 집는다.
+#: `bbox_2d` 의 `2` 가 첫 숫자로 잡히는 사고가 1차 실행에서 났다. 배열을 먼저 집는다.
 _ARR = re.compile(r"bbox_2d\s*\"?\s*:\s*\[([^\]]*)\]")
 _BARE = re.compile(r"\[\s*-?\d[^\[\]]*?\]")
-#: 서술형 답. **순서를 가정하지 않는다** — 1차의 4B 는 x1·x2·y1·y2 순으로 냈다.
+#: 서술형 답. 순서를 가정하지 않는다 — 1차의 4B 는 x1·x2·y1·y2 순으로 냈다.
 _XY = {k: re.compile(rf"\b{k}\s*[=:]\s*(-?\d+(?:\.\d+)?)") for k in ("x1", "y1", "x2", "y2")}
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
 
@@ -303,7 +303,7 @@ def probe_model(model_id: str, images: list[dict], *, likelihood: bool) -> dict:
         W, H = img.size
         user = {"role": "user", "content": [{"type": "image", "image": img},
                                             {"type": "text", "text": PROMPT}]}
-        # 템플릿 고정안 — 학습·추론이 쓸 설정으로 잰다(02번 I-4).
+        # 템플릿 고정안 — 학습·추론이 쓸 설정으로 잰다.
         # 모드 비교군만 생각 모드로도 잰다(1차 실행이 그 모드였다).
         think = rec.get("mode") == "think"
         enc0 = proc.apply_chat_template([user], tokenize=True, return_dict=True,
@@ -399,7 +399,7 @@ def probe_model(model_id: str, images: list[dict], *, likelihood: bool) -> dict:
               f"{'판정 ' + str(verdict) if grounded and canvas_ok else '**판별불가**'}",
               flush=True)
 
-    del model
+    model = None
     torch.cuda.empty_cache()
 
     def tally(group: str, mode: str | None = None) -> dict:
@@ -519,7 +519,7 @@ def selftest() -> int:
     if ok:
         fails.append("접지 실패인데 표를 줬다")
 
-    # (3) 축 간격. 리사이즈는 32 의 배수로 **반올림**하므로 축별 어긋남이 16 px 를 넘지 않는다.
+    # (3) 축 간격. 리사이즈는 32 의 배수로 반올림하므로 축별 어긋남이 16 px 를 넘지 않는다.
     #     그래서 두 절대 픽셀 후보의 상대 간격은 16/치수 로 묶인다 — 큰 이미지에서는 구조적으로 작다.
     #     1280×720 은 x 0 % · y 2.22 % 라 둘 다 문턱(3 %) 아래다. 이 사실이 §2-3-2 판별 불가의 근거다.
     if _axis_gap(720.0, 704.0):

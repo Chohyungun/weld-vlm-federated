@@ -133,10 +133,10 @@ def main() -> int:
     print(f"파일럿 표본 {snap.snapshot_id}: {len(m):,}장 · "
           f"출처 {m['prov'].value_counts().to_dict()}")
 
-    # ----------------------------------------------------------------------------------
-    # 공유 평가셋 — 파일럿 eval split 전량. **두 팔에 똑같이 들어간다** (74번 A-3).
+
+    # 공유 평가셋 — 파일럿 eval split 전량. 두 팔에 똑같이 들어간다.
     # 어블레이션이 바꾸는 것은 학습 풀뿐이다.
-    # ----------------------------------------------------------------------------------
+
     shared_eval = m[m["split"] == "eval"]
     pool = m[m["split"] != "eval"]
     ev_prov = shared_eval["prov"].value_counts().to_dict()
@@ -145,15 +145,15 @@ def main() -> int:
           f"{int((shared_eval['prov'] == 'N-crop').sum()):,}장 — 두 팔에서 동일하다")
     print(f"학습 풀 후보 {len(pool):,}장 · 출처 {pool['prov'].value_counts().to_dict()}")
 
-    # --- 팔 1: 크롭 한정. 학습 풀만 N-crop 으로 자른다 ---
+    # 팔 1: 크롭 한정. 학습 풀만 N-crop 으로 자른다
     crop_pool = pool[pool["prov"] == "N-crop"]
     target = len(crop_pool)
     print(f"\n크롭 한정 학습 풀 {target:,}장")
 
-    # --- 팔 2: 규모 대조. 같은 학습 풀 장수를 (split × 출처) 비례로 뽑는다 ---
-    #
+    # 팔 2: 규모 대조. 같은 학습 풀 장수를 (split × 출처) 비례로 뽑는다
+
     # 층별로 반올림하면 합이 목표와 어긋난다(실측 +1장). 규모 등가가 이 팔의 존재 이유라
-    # **최대잉여법**으로 배분해 합이 정확히 목표가 되게 한다 — 층별 몫의 정수부를 먼저 주고
+    # 최대잉여법으로 배분해 합이 정확히 목표가 되게 한다 — 층별 몫의 정수부를 먼저 주고
     # 남는 자리를 소수부가 큰 층부터 채운다. 동률은 층 이름으로 깨서 결정적으로 만든다.
     frac = target / len(pool)
     strata = sorted(
@@ -205,7 +205,7 @@ def main() -> int:
                   "eval = 파일럿 eval 전량(공유)"),
     ]
 
-    # --- 공유가 실제로 성립하는지 확인한다. 여기서 갈리면 A-3 이 되살아난다 ---
+    # 공유가 실제로 성립하는지 확인한다. 여기서 갈리면 A-3 이 되살아난다
     ev_ids = [sorted(s["split_ids_eval"]) for s in summary]
     same_eval = ev_ids[0] == ev_ids[1]
     print(f"\n공유 평가셋 동일성: {'일치' if same_eval else '불일치'} "

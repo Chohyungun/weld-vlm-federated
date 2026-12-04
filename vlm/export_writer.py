@@ -65,7 +65,7 @@ STAMP_KEYS = ("purpose", "export_commit", "parser_sha256", "generation_sha256",
 #: 조기 좌표 점검 · 모델 모드의 도장에만 있는 칸 — 점검 step(bool 아닌 양의 정수). 그 밖의 도장에는 있으면 거부한다(§137 C-01).
 ECC_STAMP_KEYS = ("check_step",)
 ECC_PURPOSE = "early_coord_check"
-#: 에코 도장 · 곁 파일에 **키 자체가 없어야** 하는 것(평가 계약 §28-3 가 · 다).
+#: 에코 도장 · 곁 파일에 키 자체가 없어야 하는 것(평가 계약 §28-3 가 · 다).
 ECHO_ABSENT_STAMP = ("train_run_id", "train_ledger_sha256", "scored_adapter_sha256")
 ECHO_ABSENT_SIDECAR = ("train_run_id", "train_ledger_sha256", "train_ledger_path", "scored_adapter_sha256",
                        "scored_adapter_step")
@@ -434,7 +434,7 @@ class ExportWriter:
             plan = StartPlan(attempt_no, REASON_TORN, first, m, (first,))
         else:
             plan = StartPlan(attempt_no, REASON_RESUME, first, m)
-        self._write_start(plan)                                                # 시작 줄을 **먼저**
+        self._write_start(plan)                                                # 시작 줄을 먼저
         if tail:
             # 찢긴 바이트를 남기고(fsync) 생성 파일에서 잘라 낸다. 완결 줄은 한 바이트도 바꾸지 않는다.
             _write_all(self.folder / f"{self.stem}.truncated-{attempt_no}.bin", tail, "xb")

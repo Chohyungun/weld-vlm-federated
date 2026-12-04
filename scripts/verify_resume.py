@@ -159,7 +159,7 @@ def main() -> None:
         print("=== 1/4 무중단 완주 ===", flush=True)
         subprocess.run([py, __file__, f"{pre}baseline"], check=True)
 
-        # **대조군.** 같은 설정을 그냥 두 번 돌린 차이를 먼저 안다. 이 값을 모르면 재개의
+        # 대조군. 같은 설정을 그냥 두 번 돌린 차이를 먼저 안다. 이 값을 모르면 재개의
         # 차이가 재개 때문인지 파이프라인 자체의 비결정성 때문인지 판별할 수 없다.
         print("=== 2/4 무중단 완주 재실행 (대조군) ===", flush=True)
         subprocess.run([py, __file__, f"{pre}baseline2"], check=True)

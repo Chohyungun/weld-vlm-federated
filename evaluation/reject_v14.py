@@ -143,8 +143,8 @@ STAGE_OF: dict[RejectCode, Stage] = {
     RejectCode.ATTEMPTS_MISSING: Stage.EXISTS,
     RejectCode.RECEIPT_MISSING: Stage.EXISTS,
     RejectCode.TOKENS_FILE_MISMATCH: Stage.EXISTS,
-    # 도장·시도 기록의 스키마 검사는 **D 단계에서 돈다**(내용을 등록·곁 파일과 맞대는 자리다).
-    # 앞 판은 이 둘을 A 로 적어 보고의 단계 표기가 검사 위치와 어긋났다(19번 Minor 4-1).
+    # 도장·시도 기록의 스키마 검사는 D 단계에서 돈다(내용을 등록·곁 파일과 맞대는 자리다).
+    # 앞 판은 이 둘을 A 로 적어 보고의 단계 표기가 검사 위치와 어긋났다.
     RejectCode.START_STAMP_SCHEMA: Stage.REGISTRATION,
     RejectCode.ATTEMPTS_SCHEMA: Stage.REGISTRATION,
     RejectCode.START_STAMP_MISMATCH: Stage.REGISTRATION,

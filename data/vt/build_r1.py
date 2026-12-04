@@ -108,9 +108,9 @@ def _discard_limits() -> dict:
     return base["preprocess"]["discard_limits"]
 
 
-# ------------------------------------------------------------------------------------------
+
 # plan
-# ------------------------------------------------------------------------------------------
+
 def cmd_plan(cfg: dict) -> int:
     P = _paths(cfg)
     _writable(cfg, P["staging"] / "parse", P["records"])
@@ -199,9 +199,9 @@ def cmd_plan(cfg: dict) -> int:
     return 0 if summary["accounting_ok"] else 5
 
 
-# ------------------------------------------------------------------------------------------
+
 # quality — R-9
-# ------------------------------------------------------------------------------------------
+
 def cmd_quality(cfg: dict) -> int:
     from scripts.measure_jpeg_fingerprint import estimate_quality, parse_jpeg_header
 
@@ -249,9 +249,9 @@ def cmd_quality(cfg: dict) -> int:
     return 6 if out["stop"] else 0
 
 
-# ------------------------------------------------------------------------------------------
+
 # encode
-# ------------------------------------------------------------------------------------------
+
 def _encode_batch(args: tuple) -> list[dict]:
     zpath, items, cfg, tiles_dir = args
     from data.vt.pixel import VtPlan

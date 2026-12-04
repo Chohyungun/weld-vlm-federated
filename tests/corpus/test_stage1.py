@@ -83,9 +83,9 @@ def _check(rec, table, **kw):
     return check_record_c(rec, table, label_codes=LABEL_CODES, clause_registry=REGISTRY, **kw)
 
 
-# ---------------------------------------------------------------------------
+
 # (c) 경로 — 골격 + 생성문
-# ---------------------------------------------------------------------------
+
 
 
 def test_c_valid_passes(table):
@@ -212,9 +212,9 @@ def test_c_f4_size_zero_fails(table):
     assert R_SCHEMA in r.reasons
 
 
-# ---------------------------------------------------------------------------
+
 # D4 페어 — verdict_mode 게이팅 (§4-7) · 정상 페어 (§4-6-1) · 조립 (§4-6)
-# ---------------------------------------------------------------------------
+
 
 
 def _pair_defect(**over) -> dict:
@@ -414,9 +414,9 @@ def test_pair_invalid_verdict_mode(table):
         check_record_pair({"defects": [], "cited_clauses": []}, table, verdict_mode="loose")
 
 
-# ---------------------------------------------------------------------------
+
 # (b) QA
-# ---------------------------------------------------------------------------
+
 
 PASSAGES = {"P1", "P2"}
 
@@ -461,9 +461,9 @@ def test_normalize_question():
     assert normalize_question("기공의  허용 기준은?") == normalize_question("기공의 허용 기준은?")
 
 
-# ---------------------------------------------------------------------------
+
 # 배치 러너
-# ---------------------------------------------------------------------------
+
 
 
 def test_run_stage1_counts(table):
@@ -485,9 +485,9 @@ def test_run_stage1_requires_table():
         run_stage1([], asset="x")
 
 
-# ---------------------------------------------------------------------------
+
 # validation_report (§6-4) · 파일럿 변형 (§7-6)
-# ---------------------------------------------------------------------------
+
 
 
 def test_stage_summary_math():

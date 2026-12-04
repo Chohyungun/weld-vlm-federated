@@ -42,7 +42,7 @@ SKELETON_KEYS = ["defects", "verdict", "verdict_mode", "clauses", "candidate_rul
 DEFECT_KEYS = ["type", "bbox_px", "size_px", "size_mm"]
 SKIPPED_KEY = "n_annotations_skipped_geom_invalid"
 MEMBERS = ("pairs.jsonl", "counts.json", "discarded.jsonl", "PAIRS_META.json")
-#: **정상적으로 비어 있을 수 있는** 구성원. 폐기할 항목이 없는 입력에서 빈 파일이 나온다.
+#: 정상적으로 비어 있을 수 있는 구성원. 폐기할 항목이 없는 입력에서 빈 파일이 나온다.
 #: 나머지는 비어 있으면 이상이다 — 채택 0건은 빌드가 애초에 거부한다.
 MAY_BE_EMPTY = frozenset({"discarded.jsonl"})
 #: 메타의 경로 확인 주장을 되볼 때 열어 볼 표본 수. 전수는 빌더가 본다 — 여기서 되푸는 것은 주장의 진위다.
@@ -158,7 +158,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
 
     fails: Counter = Counter()
     examples: dict[str, list] = defaultdict(list)
-    #: **대조하지 못한 축.** 없는 키를 조용히 지나가면 "봤는데 같았다" 와 "볼 수 없었다" 가 섞인다.
+    #: 대조하지 못한 축. 없는 키를 조용히 지나가면 "봤는데 같았다" 와 "볼 수 없었다" 가 섞인다.
     not_checked: list[str] = []
 
     def skip(axis: str) -> None:
@@ -180,7 +180,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
     for name in (*MEMBERS, "SNAPSHOT.sha256"):
         f = build / name
         if not f.is_file():
-            # 계약 구성원이 아예 없다. 읽다가 죽지 않고 **판정으로** 낸다 — 봉인 조건에서 걸러야 한다.
+            # 계약 구성원이 아예 없다. 읽다가 죽지 않고 판정으로 낸다 — 봉인 조건에서 걸러야 한다.
             fail("G_member_missing", name)
             raw[name] = b""
             continue
@@ -198,7 +198,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
         if raw[name].startswith(codecs.BOM_UTF8):
             fail("G_bom", name)                     # BOM 은 소비처마다 다르게 읽힌다
         if name in MAY_BE_EMPTY and not raw[name]:
-            # **0 바이트가 곧 이상이 아니다.** 폐기할 항목이 없으면 빌더가 빈 파일을 만든다 —
+            # 0 바이트가 곧 이상이 아니다. 폐기할 항목이 없으면 빌더가 빈 파일을 만든다 —
             # 그것을 개행 누락으로 거부하면 정상 입력이 봉인되지 못한다(검토 §27-19).
             continue
         if not raw[name].endswith(b"\n"):
@@ -206,7 +206,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
         if not raw[name] and name not in MAY_BE_EMPTY:
             fail("G_member_empty", name)
     if fails["G_member_missing"] or fails["G_member_empty"]:
-        # 내용 대조를 **할 수 없다.** 빈 바이트를 파싱하다 예외로 죽으면 판정이 아니라 사고 보고가 되고,
+        # 내용 대조를 할 수 없다. 빈 바이트를 파싱하다 예외로 죽으면 판정이 아니라 사고 보고가 되고,
         # 기본값으로 메우면 없는 파일이 "같았다" 로 센다. 끊고 못 본 범위를 밝힌다(검토 §27-19).
         return {"build": str(build).replace("\\", "/"),
                 "failures": dict(fails), "failure_examples": dict(examples),
@@ -227,7 +227,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
         if any(list(d) != DEFECT_KEYS for d in r["skeleton"]["defects"]):
             fail("G_defect_key_order", r.get("image_id"))
     discarded = [json.loads(ln, **strict) for ln in raw["discarded.jsonl"].decode("utf-8").splitlines() if ln]
-    #: 스키마가 선 것만 재유도에 건다. **사유가 빈 목록인 폐기는 폐기가 아니다** — 정상 레코드를 다시 조립하면
+    #: 스키마가 선 것만 재유도에 건다. 사유가 빈 목록인 폐기는 폐기가 아니다 — 정상 레코드를 다시 조립하면
     #: 기대 사유도 비어서 등치가 성립하고, 어휘 검사도 빈 목록에는 아무것도 더하지 않는다. 멀쩡한 페어를
     #: 사유 없이 버리고 회계만 맞추면 그대로 지나가던 자리다(교차 검수 I-1).
     well_formed = []
@@ -316,7 +316,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
     want_limits = hashlib.sha256(ed.limits_csv.read_bytes()).hexdigest()
     declared = meta.get("limits_table", {}).get("sha256")
     if declared is None:
-        # 필수 선언이 **없는 것**은 대조 못 함이 아니라 계약 위반이다(검토 §27-19).
+        # 필수 선언이 없는 것은 대조 못 함이 아니라 계약 위반이다(검토 §27-19).
         fail("F_meta_limits_hash_missing", "meta.limits_table.sha256")
     elif declared != want_limits:
         fail("F_meta_limits_hash", declared)
@@ -333,7 +333,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
         else:
             if src["snapshot_digest"] != real:
                 fail("F_meta_input_digest", src["snapshot_digest"])
-    # 검수 주체. **`rule` 만 받는다.** 파일이 있다는 것은 아무것도 뒷받침하지 않는다 — `README.md` 를 가리켜도
+    # 검수 주체. `rule` 만 받는다. 파일이 있다는 것은 아무것도 뒷받침하지 않는다 — `README.md` 를 가리켜도
     # 지나갔다(교차 검수 I-3). 사람 검수라는 이름은 규약(대상 빌드 digest·표본 수·서명)이 선 뒤에 코드가 받는다.
     # 개발규약 3-4 와 봉인 절차 §7 이 그 이름을 함부로 쓰지 말라고 한 자리다. 설계 결정으로 E 안에 맞춘다.
     if meta.get("validated_by") != "rule":
@@ -348,11 +348,11 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
                                 meta.get("n_annotations_skipped_geom_invalid")))
     if sorted(meta.get("materials", {}).get("present", [])) != sorted({m["material"] for m in tv.values()}):
         fail("F_meta_materials", meta.get("materials"))
-    # "경로를 확인했다" 는 주장은 검사기가 **표본으로 되본다.** 주장만 믿으면 검사를 끈 빌드와 구별되지 않는다.
+    # "경로를 확인했다" 는 주장은 검사기가 표본으로 되본다. 주장만 믿으면 검사를 끈 빌드와 구별되지 않는다.
     claim = meta.get("image_paths_checked")
     n_sampled = 0
     if not isinstance(claim, dict):
-        # 옛 빌드는 참·거짓만 실었다. 되볼 건수가 없으니 **대조하지 못한 축**이다 — 실패가 아니다.
+        # 옛 빌드는 참·거짓만 실었다. 되볼 건수가 없으니 대조하지 못한 축이다 — 실패가 아니다.
         skip("meta.image_paths_checked")
     else:
         if claim.get("n") != len(tv):
@@ -365,7 +365,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
 
     # ---------------------------------------------------------------- E 레코드 (원천에서 다시 조립해 바이트로)
     # 파이썬 등치는 `10.0 == 10` 도 `True == 1` 도 참이라, 자료형이 바뀐 산출물을 그냥 통과시킨다(검토 5).
-    # 원천 행에서 레코드를 **다시 조립해 직렬화 바이트**로 맞댄다 — 키 집합·키 순서·수의 표기·verdict_mode 가
+    # 원천 행에서 레코드를 다시 조립해 직렬화 바이트로 맞댄다 — 키 집합·키 순서·수의 표기·verdict_mode 가
     # 한 번에 닫힌다. (빌더를 부르지 않는 독립 재구현은 따로 있다 — 이 검사는 "파일이 지금 코드의 산출과 같은가" 다.)
     names_for_build = defect_names()
     table = limits_loader.load_limits(str(ed.limits_csv), pilot=True)
@@ -420,7 +420,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
             fail("B_combo_text_not_unique", combo)
 
     # ---------------------------------------------------------------- 폐기의 재유도
-    # 회계만 맞으면 지나가던 자리다. 폐기된 이미지를 원천에서 **다시 조립해 같은 사유가 나오는지** 본다 —
+    # 회계만 맞으면 지나가던 자리다. 폐기된 이미지를 원천에서 다시 조립해 같은 사유가 나오는지 본다 —
     # 정상 항목을 근거 없이 폐기하고 회계를 맞춰도 여기서 걸린다(검토 §27-19).
     for d in well_formed:
         iid = d["image_id"]
@@ -435,7 +435,7 @@ def verify(build: Path, snap: Path = SNAP, root: Path = REPO) -> dict:
                 P.check_pair(rec2, names_for_build, PairRules(table.rows, names_for_build, edition=ed.version),
                              load_defect_lexicon(), wh=(row["width_px"], row["height_px"])))
         if not want:
-            # 다시 조립했더니 **통과하는 레코드**다. 폐기 대상이 아니므로 사유가 무엇이든 부당 폐기다.
+            # 다시 조립했더니 통과하는 레코드다. 폐기 대상이 아니므로 사유가 무엇이든 부당 폐기다.
             fail("F_discard_unjustified", (iid, d["reasons"], "재조립 결과 통과 — 폐기 대상이 아니다"))
         elif sorted(d["reasons"]) != sorted(want):
             fail("F_discard_unjustified", (iid, d["reasons"], want))

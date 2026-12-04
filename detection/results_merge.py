@@ -45,7 +45,7 @@ __all__ = ["EPOCH", "MergeReport", "before_resume_files", "merge_results", "read
            "sanitize_run_id", "fragment_name"]
 
 EPOCH = "epoch"
-#: `results.before_resume_<epoch_done>__<run_id>__<시각>.csv`. `<epoch_done>` 은 상류의 **0-기반**
+#: `results.before_resume_<epoch_done>__<run_id>__<시각>.csv`. `<epoch_done>` 은 상류의 0-기반
 #: `trainer.epoch` 이고 CSV 의 `epoch` 열은 `self.epoch + 1` 이다(1-기반) — 이름의 숫자가 파일
 #: 안의 마지막 epoch 보다 1 작다. 구분자를 `__` 로 둔 이유는 run_id 자체가 `_` 를 포함하기
 #: 때문이다(`main_s1_rs1`).

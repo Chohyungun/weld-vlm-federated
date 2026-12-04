@@ -64,9 +64,9 @@ def _poly(x0, y0, x1, y1, cls="defect", case="lack of fusion"):
     return {"tool": "polygon", "coordinate": {"x": [x0, x1, x1, x0], "y": [y0, y0, y1, y1]}, "class": cls, "case": case}
 
 
-# ------------------------------------------------------------------------------------------
+
 # 라벨 (VT-2)
-# ------------------------------------------------------------------------------------------
+
 def test_일관된_라벨은_VT_원천_키로_읽힌다():
     r = _parse(POR, 14599003)
     assert r.image_id == "aihub71761_vt:14599003" and r.folder == POR and not r.is_normal
@@ -143,9 +143,9 @@ def test_라벨_zip_열_개를_읽고_같은_id_가_두_번이면_멈춘다(tmp_
         parse_label_zips(_write_zips(tmp_path / "b", {("VL", NOR): [(NOR, 101)]}), CFG)
 
 
-# ------------------------------------------------------------------------------------------
+
 # 화소 꼴 계획 (VT-3 · VT-4)
-# ------------------------------------------------------------------------------------------
+
 def test_결함_1280x720_은_그대로_N_crop():
     p = plan(_parse(POR, 1), CFG)
     assert p.keep and p.provenance == PROV_CROP and p.box == (0, 0, 1280, 720) and p.rot90_k == 0
@@ -219,9 +219,9 @@ def test_돌림_좌표는_np_rot90_과_PIL_ROTATE_90_과_같다():
         assert np.asarray(Image.fromarray(a).transpose(Image.Transpose.ROTATE_90))[row, col] == 255
 
 
-# ------------------------------------------------------------------------------------------
+
 # 다시 인코딩 (VT-3b)
-# ------------------------------------------------------------------------------------------
+
 def _cfg(q=90):
     c = copy.deepcopy(CFG)
     c["encode"]["quality"] = q

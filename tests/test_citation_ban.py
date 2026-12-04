@@ -96,9 +96,9 @@ def test_predictions_범위가_80번과_일치한다():
     assert all(n.startswith("sep_") for n in ban.allowed)
 
 
-# ---------------------------------------------------------------------------------
+
 # 실물 산출물 — 이 트리에 있을 때만
-# ---------------------------------------------------------------------------------
+
 
 
 @pytest.mark.parametrize("ban", BANS, ids=lambda b: Path(b.directory).name)

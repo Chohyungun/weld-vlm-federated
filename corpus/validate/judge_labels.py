@@ -36,7 +36,7 @@ CONFIG_PATH = REPO / "configs/corpus_validation.yaml"
 DEFAULT_CYCLE_DIR = REPO / "corpus/generate/cycle_pilot_v2"
 
 
-#: 라벨러 안내문. 시트와 **같이** 건넨다. 저장소는 건네지 않는다.
+#: 라벨러 안내문. 시트와 같이 건넨다. 저장소는 건네지 않는다.
 #: 35번(D) 제안 2 — 추적되는 meta.json 의 층별 k_drawn 이 "몇 장이 통과분인가" 를 말해 준다.
 #: 항목별 답은 아니지만 사전 확률이다. 파일을 못 열게 하는 것이 아니라 열지 말라고 적는 것뿐이지만,
 #: 그 한 줄이 없으면 설계가 닫히지 않는다.
@@ -137,7 +137,7 @@ def build_sheet(records: Sequence[dict], cfg: dict,
             sheet.append({
                 "sample_id": r["sample_id"],
                 "axis": r.get("axis"),
-                # 사람이 보는 것도 기계가 본 것과 **같은 자료**여야 한다 (G4-1).
+                # 사람이 보는 것도 기계가 본 것과 같은 자료여야 한다 (G4-1).
                 "basis": _basis_of(r),
                 "text": r.get("text"),
                 # 라벨러가 기계 판정에 끌려가지 않도록 후보 판정은 싣지 않는다.
@@ -313,7 +313,7 @@ def main() -> int:
         with sheet_path.open("w", encoding="utf-8", newline="") as fh:
             for row in sheet:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-        # 메타를 둘로 가른다. **집계는 남기고 항목별 층은 추적하지 않는다.**
+        # 메타를 둘로 가른다. 집계는 남기고 항목별 층은 추적하지 않는다.
         # 집계(층별 N·k·표집확률)는 감사가 보고하라고 한 것이고 판정을 담지 않는다.
         # 항목별 층은 곧 그 항목의 후보 판정이라, 시트 옆에 추적돼 있으면 라벨러가
         # 저장소만 열어도 답을 본다. 필요하면 `_stratum()` 으로 다시 계산하면 된다.

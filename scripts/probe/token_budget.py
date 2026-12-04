@@ -38,7 +38,7 @@ def main() -> int:
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     n_tok = lambda s: len(tok(s, add_special_tokens=False)["input_ids"])  # noqa: E731
 
-    # --- 1. 통합형: 결함 수 대 토큰 수 실측 -----------------------------------------
+    # 1. 통합형: 결함 수 대 토큰 수 실측
     obs: list[tuple[int, int]] = []
     truncated: list[int] = []
     for cell in ("uni_central", "uni_fed"):
@@ -73,7 +73,7 @@ def main() -> int:
     need_uni = base + slope * max_defects + max(resid.values(), default=0.0)
     budget_uni = int(math.ceil(need_uni * SAFETY / 64.0) * 64)
 
-    # --- 2. 판정부: 최악 형태를 직접 센다 -------------------------------------------
+    # 2. 판정부: 최악 형태를 직접 센다
     worst_basis = (
         "제시된 조항에 따르면 모재 두께 구간별로 최대 결함 크기 한계가 4 mm 이하, 5 mm 이하, "
         "두께의 5분의 1 이하, 10 mm 이하로 규정되어 있으며 합계 길이 기준은 6 mm 이하, "

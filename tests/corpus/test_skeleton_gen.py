@@ -64,9 +64,9 @@ def _prov() -> Provenance:
     return Provenance(limits_sha256="0" * 64, seed=0, configs_sha256=config_sha256(CFG))
 
 
-# ---------------------------------------------------------------------------
+
 # 픽스처 테이블 — F1(const)·F2(prop_t)·F3(prop_t_cap)·F4(불허)·F5(비율) 각 1행
-# ---------------------------------------------------------------------------
+
 
 R1 = make_row()  # const 직경 2011 ST [8,25) C L=3 le mm, clause KR-3.2.1
 R2 = make_row(rule_id="T-002", defect_code="401", limit_type="길이",
@@ -108,9 +108,9 @@ def _expected_interval(L: Decimal, bucket: str) -> tuple[int, int]:
     return floor_(D("1.1") * Li) + 1, floor_(D("2.5") * Li)
 
 
-# ---------------------------------------------------------------------------
+
 # T15 — 각 버킷 표본 전수 구간 내 (그리드 인덱스 기준)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t15_all_samples_inside_bucket_grid_interval(skeletons):  # T15
@@ -139,9 +139,9 @@ def test_t15_boundary_noneq_at_least_one_grid_step_from_L(skeletons):  # T15 (=L
             assert m == sk.limit_value
 
 
-# ---------------------------------------------------------------------------
+
 # T16 — 최소 보장 분해
-# ---------------------------------------------------------------------------
+
 
 
 def test_t16_decompose_minimum_guarantee():  # T16
@@ -178,9 +178,9 @@ def test_t16_generated_combos_have_all_boundary_strata(skeletons):  # T16 (생�
         assert set(BOUNDARY_STRATA) <= buckets, f"{clause}: 경계 3층 결손"
 
 
-# ---------------------------------------------------------------------------
+
 # T17 — 조합 상한·총량 축소
-# ---------------------------------------------------------------------------
+
 
 
 def test_t17_cap_and_total_reduction():  # T17
@@ -196,9 +196,9 @@ def test_t17_cap_and_total_reduction():  # T17
     assert sorted(counts3.values(), reverse=True)[:2] == [31, 31]  # 잔여 정렬순 라운드로빈
 
 
-# ---------------------------------------------------------------------------
+
 # T18 — 산출 조합 = 열거 결과 상호 포함 (외삽 0 + 결손 0)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t18_no_ghost_no_missing_combo(skeletons):  # T18
@@ -212,9 +212,9 @@ def test_t18_no_ghost_no_missing_combo(skeletons):  # T18
     assert realized == expected
 
 
-# ---------------------------------------------------------------------------
+
 # T19 — 결정론: 같은 (table, seed) → sha 동일 / 시드 변경 → 상이
-# ---------------------------------------------------------------------------
+
 
 
 def test_t19_same_seed_same_sha_diff_seed_diff(skeletons):  # T19
@@ -228,9 +228,9 @@ def test_t19_same_seed_same_sha_diff_seed_diff(skeletons):  # T19
     assert m1 != m2
 
 
-# ---------------------------------------------------------------------------
+
 # T20 — 행 순서 셔플 → 출력 불변
-# ---------------------------------------------------------------------------
+
 
 
 def test_t20_row_order_invariance(skeletons):  # T20
@@ -239,9 +239,9 @@ def test_t20_row_order_invariance(skeletons):  # T20
     assert [s.to_json_dict() for s in out] == [s.to_json_dict() for s in skeletons]
 
 
-# ---------------------------------------------------------------------------
+
 # T21 — 무관 행 추가 → 기존 조합 출력 불변 (정체성 시드)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t21_unrelated_row_leaves_existing_combos_unchanged(skeletons):  # T21
@@ -255,9 +255,9 @@ def test_t21_unrelated_row_leaves_existing_combos_unchanged(skeletons):  # T21
     assert new == base
 
 
-# ---------------------------------------------------------------------------
+
 # T22 — 전 골격 verdict·margin judge() 재계산 일치, clause·L 의 CSV 행 일치
-# ---------------------------------------------------------------------------
+
 
 
 def test_t22_recompute_matches(skeletons):  # T22
@@ -274,9 +274,9 @@ def test_t22_recompute_matches(skeletons):  # T22
         assert j.verdict == sk.verdict and j.margin == sk.margin
 
 
-# ---------------------------------------------------------------------------
+
 # T23 — JSON round-trip 동치, verdict enum 강제, NaN·inf 없음
-# ---------------------------------------------------------------------------
+
 
 
 def _assert_no_float(obj):
@@ -307,9 +307,9 @@ def test_t23_verdict_enum_rejected(skeletons):  # T23 (enum 강제)
         skeleton_from_json(bad)
 
 
-# ---------------------------------------------------------------------------
+
 # T24 — 동일 입력을 (c)·D4 경로로 → verdict·margin 동일
-# ---------------------------------------------------------------------------
+
 
 
 def test_t24_same_input_both_paths_same_judgment():  # T24
@@ -328,9 +328,9 @@ def test_t24_same_input_both_paths_same_judgment():  # T24
     assert sk_d4.verdict == sk_c.verdict and sk_d4.margin == sk_c.margin
 
 
-# ---------------------------------------------------------------------------
+
 # T25 — 픽셀→mm 기지값, scale=None → assumed·조건부 플래그
-# ---------------------------------------------------------------------------
+
 
 
 def test_t25_known_scale_metadata_flags():  # T25
@@ -363,9 +363,9 @@ def test_t25_scale_none_falls_back_to_assumed_conditional():  # T25
     assert d["verdict"] is not None  # conditional 은 게이트 대상 아님
 
 
-# ---------------------------------------------------------------------------
+
 # T26 — (c) 생성 중 이상 주입 → 부분 산출 없이 전체 중단
-# ---------------------------------------------------------------------------
+
 
 
 def test_t26_internal_invariant_aborts_whole_run():  # T26
@@ -376,9 +376,9 @@ def test_t26_internal_invariant_aborts_whole_run():  # T26
         generate_corpus_skeletons(bad, seed=7, total=10_000, cap=40)
 
 
-# ---------------------------------------------------------------------------
+
 # T29 — 전 골격 저장 t 재조회 → 생성 시와 동일 행·clause_id
-# ---------------------------------------------------------------------------
+
 
 
 def test_t29_stored_thickness_reselects_same_row(skeletons):  # T29
@@ -390,9 +390,9 @@ def test_t29_stored_thickness_reselects_same_row(skeletons):  # T29
         assert row.limit_rule is sk.limit_rule
 
 
-# ---------------------------------------------------------------------------
+
 # T30 — assemble_pair: 다중 결함 AND, 인용 합집합 정렬·중복 제거
-# ---------------------------------------------------------------------------
+
 
 
 def _d4_flags(image_id: str, inst: str) -> SkeletonFlags:
@@ -419,9 +419,9 @@ def test_t30_assemble_pair_and_rule_and_cited_union():  # T30
     assert all_pass.verdict == PASS
 
 
-# ---------------------------------------------------------------------------
+
 # T31 — D4 퇴화 라벨·구간 밖 두께 → quarantine 배출, 생성 계속, 사유 기록
-# ---------------------------------------------------------------------------
+
 
 
 def test_t31_quarantine_does_not_abort_batch():  # T31
@@ -449,9 +449,9 @@ def test_t31_excluded_2012_quarantined():  # T31 보충 (S2-4: D4 는 2011 확�
     assert isinstance(q, Quarantined) and q.reason == "excluded_2012"
 
 
-# ---------------------------------------------------------------------------
+
 # T32 — 널러빌리티 매트릭스 준수 (§4-4)
-# ---------------------------------------------------------------------------
+
 
 
 def test_t32_nullability_matrix(skeletons):  # T32
@@ -472,9 +472,9 @@ def test_t32_nullability_matrix(skeletons):  # T32
             assert d["limit_value"] is not None and d["margin"] is not None
 
 
-# ---------------------------------------------------------------------------
+
 # T34 (개정판, §4-7) — 정상 페어 스키마 강제 + 결함 어휘 락
-# ---------------------------------------------------------------------------
+
 
 
 def test_t34_normal_pair_schema_full_and_clause_only():  # T34
@@ -508,14 +508,14 @@ def test_t34_defect_lexicon_lock():  # T34 (환각 결함 주입 → 폐기)
     assert find_defect_tokens("검출 한계 내 특기할 결함 지시 없음. 두께 1000 mm 기준", lex) == ()
 
 
-# ---------------------------------------------------------------------------
+
 # G2 사후 감사 (§4-9) — T15~T22 의 통합 회로가 실제로 작동하는지
-# ---------------------------------------------------------------------------
 
 
-# ---------------------------------------------------------------------------
+
+
 # 검사 방법 축 (게이트 #13, 스펙 v1.3 §1-2 5a) — RT 기공과 VT 기공의 병존
-# ---------------------------------------------------------------------------
+
 
 # 같은 결함코드 2011·같은 재질·같은 수준·같은 limit_type 에 두께 구간까지 겹치는 두 행.
 # 가르는 것은 inspection_method 뿐이다 (파일럿 CSV 의 표15 ↔ 표면결함표 구도).

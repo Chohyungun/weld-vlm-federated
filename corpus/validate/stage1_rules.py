@@ -72,9 +72,9 @@ __all__ = [
     "run_stage1",
 ]
 
-# ---------------------------------------------------------------------------
+
 # 사유 코드
-# ---------------------------------------------------------------------------
+
 
 R_SCHEMA = "schema_violation"
 R_ISO = "iso_code_unknown"
@@ -87,7 +87,7 @@ R_DUP = "duplicate_question"
 R_LONG = "too_long"
 R_NORMAL = "normal_schema_violation"
 R_PAIR = "pair_assembly_violation"
-#: 생성문 아티팩트 (80번 G3-1). 값은 맞는데 **표기**가 [자료] 밖인 경우다 —
+#: 생성문 아티팩트. 값은 맞는데 표기가 [자료] 밖인 경우다 —
 #: 수치 검사는 후행 0 동치라 원리적으로 못 잡는다.
 R_ARTIFACT = "artifact_violation"
 
@@ -181,9 +181,9 @@ def _forbid(rec: Mapping, key: str, ck: _Check, why: str) -> None:
         ck.add(R_SCHEMA, f"{key} 는 {why} 에서 null 강제인데 기재됨")
 
 
-# ---------------------------------------------------------------------------
+
 # 골격 공통 검사 (스키마 → ISO → 조항 → 조합 → 부등식 재계산)
-# ---------------------------------------------------------------------------
+
 
 
 def _check_skeleton(
@@ -373,9 +373,9 @@ def _check_length(text: str, ck: _Check, max_len: Optional[int], length_fn: Call
         ck.add(R_LONG, f"길이 초과: {length_fn(text)} > {max_len} (자르지 않고 폐기)")
 
 
-# ---------------------------------------------------------------------------
+
 # 자산별 검사기
-# ---------------------------------------------------------------------------
+
 
 
 def check_record_c(
@@ -462,7 +462,7 @@ def check_record_pair(
     text = record.get("text")
 
     if not defects:
-        # ---- 정상 이미지 페어 (§4-6-1 ⑤): defects=[] ⇒ 인용 공집합 + 모드별 verdict ----
+        # 정상 이미지 페어 (§4-6-1 ⑤): defects=[] ⇒ 인용 공집합 + 모드별 verdict
         if list(cited):
             ck.add(R_NORMAL, f"정상 페어인데 cited_clauses={list(cited)} (공집합 강제)")
         expected = None if gated else aggregate_verdicts([])  # full ⇒ 합격
@@ -485,7 +485,7 @@ def check_record_pair(
             _check_length(text, ck, max_len, length_fn)
         return ck.result(index, record.get("sample_id"))
 
-    # ---- 결함 페어: 결함별 골격 검사 + 이미지 수준 조립 검사 (§4-6) ----
+    # 결함 페어: 결함별 골격 검사 + 이미지 수준 조립 검사 (§4-6)
     defect_verdicts: list[str] = []
     clause_ids: list[str] = []
     for sk in defects:
@@ -584,9 +584,9 @@ def check_record_qa(
     return ck.result(index, record.get("sample_id"))
 
 
-# ---------------------------------------------------------------------------
+
 # 배치 러너
-# ---------------------------------------------------------------------------
+
 
 
 def run_stage1(

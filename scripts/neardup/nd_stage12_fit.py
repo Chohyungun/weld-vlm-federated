@@ -151,7 +151,7 @@ def main() -> int:
     rep["같은_표본의_현행_규칙"] = {d["key"]: score(d["rule"], graded)
                              for d in old["definitions"] if d["key"] in ("X", "X_narrow")}
     # 검토 띠 — 자동 제외 밖이면서 (블록이 어느 정도 맞거나 잴 것이 없는) 쌍.
-    # **검토 띠에는 오탐률이라는 것이 없다.** 사람이 보기 전까지 어느 쪽도 아니기 때문이다.
+    # 검토 띠에는 오탐률이라는 것이 없다. 사람이 보기 전까지 어느 쪽도 아니기 때문이다.
     # 재야 할 것은 하나다 — 자동 제외가 놓친 같은 그림을 이 띠가 담아 주는가.
     band = f"not ({c['식']}) and (blk_med >= 0.05 or txt_energy < 1.2)"
     bfn, bnames = compile_rule(band)

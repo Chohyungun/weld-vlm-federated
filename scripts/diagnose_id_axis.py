@@ -71,7 +71,7 @@ def main() -> int:
     print(f"동결본 {len(m):,}장 · 구간 {args.bins}개 (절단점 train+val 유도) · "
           f"클래스 {classes}")
 
-    # --- 1. 구간별 순도 ---
+    # 1. 구간별 순도
     g = m.groupby("bin", observed=True)
     tab = g[ccols].mean()
     n = g.size()
@@ -85,7 +85,7 @@ def main() -> int:
     print("    (무작위 배치라면 점유율이 전역 최빈 비율 "
           f"{float(m[ccols].mean().max()):.3f} 근처에 머물러야 한다)")
 
-    # --- 2. train↔eval 구성 일치 ---
+    # 2. train↔eval 구성 일치
     a = m[m["split"] != "eval"].groupby("bin", observed=True)[ccols].mean()
     b = m[m["split"] == "eval"].groupby("bin", observed=True)[ccols].mean()
     common = a.index.intersection(b.index)
@@ -95,7 +95,7 @@ def main() -> int:
     print(f"    공통 구간 {len(common)}/{m['bin'].nunique()}개. "
           "일치할수록 학습에서 외운 구간→클래스가 평가에 그대로 옮겨 붙는다")
 
-    # --- 3. 재질·출처와의 교락 ---
+    # 3. 재질·출처와의 교락
     print("\n[3] 교락")
     al = m.groupby("bin", observed=True)["material"].apply(lambda s: (s == "AL").mean())
     print(f"    AL 비율이 0 또는 1 인 구간 {int(((al == 0) | (al == 1)).sum())}/{len(al)}개 "

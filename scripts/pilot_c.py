@@ -253,7 +253,7 @@ def cmd_cell7() -> None:
     out = OUT_ROOT / "uni_fed"
     out.mkdir(parents=True, exist_ok=True)
 
-    # 다섯 칸 공통 초기 어댑터. 캐시 분기가 ref 를 비워 돌려주므로(80번 F11) 배열에서
+    # 다섯 칸 공통 초기 어댑터. 캐시 분기가 ref 를 비워 돌려주므로 배열에서
     # 복원해 `assert_compatible` 의 기준으로 쓴다.
     arrays, keys, ref = _initial_adapter()
     if not ref:
@@ -283,26 +283,13 @@ def cmd_cell7() -> None:
         print(f"  note: {n}")
 
 
-#: `cmd_cell7resume` 는 삭제했다 (80번 F7).
-#:
-#: 인프로세스 루프 시절의 복구 경로였다. 회계 매트릭스가 메모리에만 있어 중단되면 앞
-#: 라운드 셀이 사라졌고, 그것을 원자 로그에서 되살리면서 로그에 없는 필드
-#: (`epochs_ran`·`optimizer`·`lr`)를 **상수로 채웠다.** 9칸 중 6칸이 그렇게 만들어져
-#: 회계 검사 (2)(3)이 그 6칸에서 통과가 보장됐다 — 검사받아야 할 값을 검사자가 채운 셈이다.
-#:
-#: ⑦ 이 Flower 경로로 옮겨가면서 그 상황 자체가 없어졌다.
-#:   - 라운드 중간 사망은 `resume_root` 가 epoch 경계에서 정확히 잇는다.
-#:   - 회계는 `finalize_accounting` 이 `finally` 에서 마감하므로 중단돼도 디스크에 남는다.
-#:
-#: 남겨 두면 "쓸 수 있는 복구 수단"으로 보이지만 실제로는 리터럴로 채운 회계를 만드는
-#: 유일한 경로다. 지운다.
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["views", "init", "initvlm", "cell2", "cell3", "cell4",
                                     "cell6", "cell7"])
-    # 승격 어블레이션은 **같은 코드 경로**로 다른 스냅샷을 돌려야 한다. 별도 실행기를
+    # 승격 어블레이션은 같은 코드 경로로 다른 스냅샷을 돌려야 한다. 별도 실행기를
     # 만들면 두 팔의 차이가 표본 때문인지 코드 때문인지 구분되지 않는다.
     ap.add_argument("--snapshot", default=None, help="스냅샷 디렉터리 덮어쓰기 (어블레이션용)")
     ap.add_argument("--out", default=None, help="산출 루트 덮어쓰기 (어블레이션용)")

@@ -51,7 +51,7 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 import torch
 
-#: 09-21 실행의 산출물. **지우지 않는다** — 11번 §3-1-2 의 수치가 이 파일에서 나왔다.
+#: 09-21 실행의 산출물. 지우지 않는다 — 11번 §3-1-2 의 수치가 이 파일에서 나왔다.
 LEGACY_OUT = Path("outputs/probe_c/cost_4b.json")
 #: 새 실행은 여기 아래 `{run_id}_{part}.json` 으로 쓴다. 고정 경로 하나에 쓰면 `--part gen`
 #: 실행이 직전 `--part train` 산출물을 덮는다(실제로 그렇게 두 번 덮였다).
@@ -73,9 +73,9 @@ GEN_CURVE: list[tuple[int, int]] = [(1, 6), (32, 6), (64, 6), (128, 6), (256, 4)
 CURVE_LOGPROB_LEN = 64        # 로그확률 저장 부담은 이 길이에서 켠·끈 것을 비교한다
 
 
-# --------------------------------------------------------------------------
+
 # (가) 학습 단가
-# --------------------------------------------------------------------------
+
 
 def _target_defect_mix() -> dict[int, float]:
     """본실험 학습 분할의 결함 수별 비율."""
@@ -187,7 +187,7 @@ def measure_train(*, warmup_steps: int, measure_steps: int,
                   f"{' (워밍업)' if step_i <= warmup_steps else ''}", flush=True)
             tok_in_step = 0
             t_step = time.perf_counter()
-            # 벽시계 한도. 창을 넘기면 **잰 것만 들고 나간다** — 다 못 재는 것보다 낫다.
+            # 벽시계 한도. 창을 넘기면 잰 것만 들고 나간다 — 다 못 재는 것보다 낫다.
             # 워밍업 뒤 스텝이 둘은 있어야 정상상태라고 부를 수 있다.
             if (deadline_s is not None and time.perf_counter() - t_begin > deadline_s
                     and step_i >= warmup_steps + 2):
@@ -246,9 +246,9 @@ def measure_train(*, warmup_steps: int, measure_steps: int,
     }
 
 
-# --------------------------------------------------------------------------
+
 # (나) 생성 단가
-# --------------------------------------------------------------------------
+
 
 def _val_images(n: int) -> list[str]:
     """`val` 이미지 경로 표본. **eval 행은 읽지 않는다.**"""
@@ -301,7 +301,7 @@ def measure_gen(*, n_gen: int, n_gen_long: int) -> dict:
             n_new = int(ids.shape[1] - n_prompt)
             lp_bytes = None
             if logprobs:
-                # D 07번 계약 — **선택한 토큰의** 로그확률만 줄에 남긴다(생성 토큰 수만큼).
+                # D 07번 계약 — 선택한 토큰의 로그확률만 줄에 남긴다(생성 토큰 수만큼).
                 sel = []
                 for step_logits, tok in zip(out.logits, ids[0, n_prompt:]):
                     sel.append(float(torch.log_softmax(step_logits[0].float(), -1)[tok]))
@@ -373,7 +373,7 @@ def measure_gen(*, n_gen: int, n_gen_long: int) -> dict:
                 "로그확률_줄크기_bytes_중앙값": (round(statistics.median(lp_bytes))
                                        if lp_bytes else None)}
 
-    # ---- 곡선을 먼저 잰다. 예산 환산에 실제로 쓰이는 값이다. ----
+    # 곡선을 먼저 잰다. 예산 환산에 실제로 쓰이는 값이다.
     print("  [곡선] 길이를 고정해 장당 시간을 잰다", flush=True)
     curve = [run_fixed(L, k) for L, k in GEN_CURVE]
     curve_lp = run_fixed(CURVE_LOGPROB_LEN, 6, logprobs=True)
@@ -404,10 +404,10 @@ def measure_gen(*, n_gen: int, n_gen_long: int) -> dict:
     print(f"  [곡선] 선행 {a:.2f}s + 토큰당 {b*1000:.2f}ms "
           f"(초당 {1/b if b>0 else 0:.1f}토큰) R2={r2:.4f}", flush=True)
 
-    # ---- 자유 길이(상한). 사전학습 길이 분포가 섞이므로 상한으로만 쓴다. ----
+    # 자유 길이(상한). 사전학습 길이 분포가 섞이므로 상한으로만 쓴다.
     runs = [run(GEN_LIMITS[0], n_gen, logprobs=False)]
 
-    del model
+    model = None
     torch.cuda.empty_cache()
 
     base = runs[0]
@@ -468,7 +468,7 @@ def main() -> int:
     args = ap.parse_args()
 
     out = Path(args.out) if args.out else OUT_DIR / f"{args.run_id}_{args.part}.json"
-    # **있으면 거부한다.** 계측은 GPU 시간을 쓴 결과이고 덮어쓰면 되돌릴 수 없다.
+    # 있으면 거부한다. 계측은 GPU 시간을 쓴 결과이고 덮어쓰면 되돌릴 수 없다.
     if out.exists():
         print(f"이미 있다: {out} — 기존 계측을 덮지 않는다. --run-id 를 바꾼다", flush=True)
         return 2

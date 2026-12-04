@@ -235,7 +235,7 @@ def is_banned(target: Path, root: Path = REPO_ROOT) -> tuple[bool, str]:
         for pat in spec.get("banned", []):
             if pat == "*" or rel == pat or fnmatch.fnmatch(rel, pat):
                 # `outputs/` 는 본체를 가리키는 정션이라 resolve 하면 리포 밖 경로가 된다.
-                # 상대 경로화가 실패해도 **사유는 반드시 보여야** 하므로 스펙의 값을 쓴다.
+                # 상대 경로화가 실패해도 사유는 반드시 보여야 하므로 스펙의 값을 쓴다.
                 where = spec.get("directory") or str(marker.parent)
                 return True, f"{spec.get('reason_id', '?')} · {where}/{MARKER}"
         return False, ""

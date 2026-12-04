@@ -39,9 +39,9 @@ def _params(**kw) -> ScoringParams:
     return ScoringParams(snapshot=Path("s"), pilot=Path("p"), out=Path("o"), **kw)
 
 
-# --------------------------------------------------------------------------------------
+
 # 결함 3 — 해상도는 프로파일에서
-# --------------------------------------------------------------------------------------
+
 
 def test_profile_imgsz_is_read_from_track_c_profiles() -> None:
     """D 의 프로파일 표가 C 의 `PROFILES` 와 같은 해상도를 낸다 — 베낀 값이 아니라 읽은 값."""
@@ -105,9 +105,9 @@ def test_cli_profile_flag_reaches_params() -> None:
         ap.parse_args(["--profile", "huge"])
 
 
-# --------------------------------------------------------------------------------------
+
 # 결함 2 — 청킹
-# --------------------------------------------------------------------------------------
+
 
 class _Result:
     names: ClassVar[dict[int, str]] = {0: "crack"}
@@ -170,9 +170,9 @@ def test_chunk_must_be_positive() -> None:
         _params(predict_chunk=0)
 
 
-# --------------------------------------------------------------------------------------
+
 # 결함 1 — 모델 규모는 인자
-# --------------------------------------------------------------------------------------
+
 
 def _npz_from(model_cfg: str, tmp_path: Path) -> Path:
     """`model_cfg` 규모의 초기 상태를 C 의 serialize 규약으로 npz 에 쓴다."""

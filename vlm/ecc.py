@@ -95,7 +95,7 @@ PURPOSE = "early_coord_check"
 #: 점검 루트의 부모 — 평가 쪽 10번 §8. 본실험 출력(`outputs/main_u/`)과 리허설 부모(`outputs/rehearsal_u/`) 밖이다.
 ECC_PARENT = Path("outputs/early_check")
 ROOT_RE = re.compile(r"ecc-[0-9]{8}T[0-9]{6}")
-#: 점검 step 도달의 종료 코드(11번 §3-2).
+#: 점검 step 도달의 종료 코드.
 STEP_EXIT = 4
 LEDGER_FILE = "ecc_ledger.csv"
 #: 비용 가드 줄의 저널(append-only JSON 줄) — 원장과 같은 칸 폴더. 원장에는 학습 줄만 쓴다(§137 I-04).
@@ -104,7 +104,7 @@ BUDGET_EVENTS = ("budget_ok", "ecc_budget_exceeded")
 ATTEMPTS_FILE = "ecc_attempts.jsonl"
 #: 점검 루트의 준비 기록(`scripts/main_uni.py ecc-prepare`) — 시도 수를 세는 단위다.
 PREPARE_FILE = "ECC_PREPARE.json"
-#: 평가 쪽 규칙 파일(10번 §3). 읽는 쪽은 평가 쪽 `load_rules` 하나이고, 학습 쪽은 그것을 부른다.
+#: 평가 쪽 규칙 파일. 읽는 쪽은 평가 쪽 `load_rules` 하나이고, 학습 쪽은 그것을 부른다.
 RULE_PATH = Path("configs/early_coord_check.yaml")
 #: 평가 쪽 점검 모듈. 학습 쪽은 규칙 읽기 · 착수 허가 대조 · 결정 문자열을 여기서만 가져온다.
 EVAL_SIDE = "evaluation.early_coord_check"

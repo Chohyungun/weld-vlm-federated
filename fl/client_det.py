@@ -72,13 +72,13 @@ def run_client_round(
     )
     eff = result.effective_optimizer
     metrics: dict[str, Any] = {
-        # 가중 키와 의미 키는 **다른 키**다(85번 ①). 검출은 가중 == 표본 수라 값이 같지만
+        # 가중 키와 의미 키는 다른 키다(85번 ①). 검출은 가중 == 표본 수라 값이 같지만
         # 키를 겹쳐 쓰면 통합형에서처럼 dict 리터럴 충돌로 가중이 조용히 바뀐다.
         WEIGHT_KEY: float(result.num_examples),
         "num-examples": float(result.num_examples),
         "epochs-ran": float(result.epochs_ran),
         "optimizer-steps": float(result.optimizer_steps),
-        # 배치 수와 갱신 횟수는 다르다(숨은 기본값 #10). 이 값은 갱신 **시도** 수다(8-3) —
+        # 배치 수와 갱신 횟수는 다르다(숨은 기본값 #10). 이 값은 갱신 시도 수다(8-3) —
         # ④ 는 실제 적용 수를 산출물에 남기지 않는다(원자 로그 행 수 불변, D 계약 조율 별건).
         "optimizer-updates": float(getattr(result, "optimizer_updates", 0) or 0),
         "epochs-this-process": float(
@@ -105,7 +105,7 @@ def run_client_round(
         "budget-fired-at": float(result.budget_fired_at if result.budget_fired_at is not None else -1),
         "peak-vram-gb": float(result.peak_vram_gb),
         # 조기 종료 계측. 서버 회계가 이 값을 읽는다 — 리터럴 0 을 박아 두면 검사가
-        # 공허해진다(74번 감사 P9). -1 은 "계측 없음"이며 0 과 다르다.
+        # 공허해진다. -1 은 "계측 없음"이며 0 과 다르다.
         "stopper-true-count": float(
             result.stopper_true_count if result.stopper_true_count is not None else -1
         ),
@@ -121,9 +121,9 @@ def run_client_round(
         "weight-unit": "num_examples",
         "profile": str(getattr(result, "profile", profile)),
     }
-    # 8-2: ④ 의 최종 저장은 서버(`_save_round`)가 한다 — 클라이언트는 **응답 반환이 곧 인계**다.
+    # 8-2: ④ 의 최종 저장은 서버(`_save_round`)가 한다 — 클라이언트는 응답 반환이 곧 인계다.
     # 응답 직전에 지워, 응답 조립(메트릭·문자열)이 던지면 재개 파일이 살아남게 한다.
-    # **범위를 넘기지 마라**: 직렬화·전송·집계·서버 저장은 이 정리 뒤의 구간이고, 현재 트리에는
+    # 범위를 넘기지 마라: 직렬화·전송·집계·서버 저장은 이 정리 뒤의 구간이고, 현재 트리에는
     # 라운드 경계 재개가 없어(R 미착지) 그 구간에서 죽으면 라운드 1부터 재실행된다.
     if rdir is not None:
         clear_resume(rdir)

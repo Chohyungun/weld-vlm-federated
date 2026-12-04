@@ -48,20 +48,12 @@ from data.frozen_guard import EXPECTED_SEALED
 
 REPO = Path(__file__).resolve().parents[2]
 
-#: 드라이브 보관으로 판정된 봉인 자산 전부 (09-08, 설계 결정 기록 abdafe8).
-#: pairs 는 AI허브 파생이라 애초에 git 이 불가였고, cycle_pilot* 는 공개 검수에서
-#: 재배포 478건이 걸려 추적 전환이 기각됐다. 그래서 **한 벌로 묶어** 같이 옮긴다.
-#: 09-16 부터 본실험 매니페스트 계약 `data/interim/manifest_v1`(A)도 명부에 들어와 함께
-#: 옮긴다 — 계약 구성원 4 + 계약서로 약 47 MB 가 늘었고 그대로 수용됐다.
-#:
-#: 목록을 여기 다시 적지 않는다 — 봉인처 명부(`data.frozen_guard.EXPECTED_SEALED`)에서
-#: **있어야 하는 것**만 파생한다. 소실이 기록된 곳은 옮길 실물이 없으니 빠지고, 그 사실은 명부
-#: 대조기(`python -m corpus.generate.frozen_out`)가 매번 알린다. 두 목록이 따로 살면
-#: 한쪽만 고쳐진다 — 09-13 에 그 차이로 이 목록이 소실된 v2 를 계속 들고 있었다.
+# EXPECTED_SEALED에서 백업 대상을 파생한다. lost 자산은 제외한다.
+# 원본 부재·소실 상태는 frozen_out 명부 검사에서 별도로 보고한다.
 
-#: 실물이 있어야 하는 상태 — 대조기와 **같은 집합**을 쓴다. `restored`(소실 뒤 동일 바이트
+#: 실물이 있어야 하는 상태 — 대조기와 같은 집합을 쓴다. `restored`(소실 뒤 동일 바이트
 #: 복원)는 검사도 백업도 `expected` 와 같다. 복원된 봉인본은 git 밖 단일 사본으로 돌아온
-#: 것이라 오히려 백업이 급하다. 여기서 빠뜨리면 목록이 조용히 줄어든다(41번 I-1).
+#: 것이라 오히려 백업이 급하다. 여기서 빠뜨리면 목록이 조용히 줄어든다.
 BACKED_UP_STATUSES = PRESENT_STATUSES
 
 
@@ -76,7 +68,7 @@ def sealed_dirs(registry: dict[str, dict[str, str]] | None = None,
 
 SEALED_DIRS = sealed_dirs()
 
-#: 봉인본은 아니지만 **git 밖 단일 사본**이 생기는 곳 (09-15 과제 4).
+#: 봉인본은 아니지만 git 밖 단일 사본이 생기는 곳 (09-15 과제 4).
 #: 사람 gold 라벨 `labels_*.jsonl` 과 항목별 층 `*.strata.json` 은 `.gitignore` 로 추적하지
 #: 않는다(라벨러 이름·항목별 후보 판정). 백업 목록에 없으면 09-11 과 같은 단일 사본 구조다.
 UNSEALED_DIRS = (REPO / "corpus/validate/judge_labels",)
@@ -114,7 +106,7 @@ def build_plan(dirs) -> dict:
         if sealed:
             wanted = [*names, CONTRACT_NAME]
         elif d in UNSEALED_DIRS:
-            # 봉인본이 아닌 백업 대상 — 계약이 없으니 **있는 파일 전부**가 목록이다.
+            # 봉인본이 아닌 백업 대상 — 계약이 없으니 있는 파일 전부가 목록이다.
             # 대조는 원본↔사본만 된다(계약서↔사본은 없다). 그 사실을 항목에 남긴다.
             wanted = sorted(p.name for p in d.iterdir() if p.is_file())
         else:

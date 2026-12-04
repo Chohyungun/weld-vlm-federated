@@ -756,7 +756,7 @@ def export_preflight(*, purpose: str, mode: str, tag: str, seed_index: int, rece
     stamp: dict[str, Any] = {}
     side: dict[str, Any] = {}
     if (check_step is not None) != (purpose == "early_coord_check" and mode == "model"):
-        # 점검 step 어댑터는 점검 목적의 모델 모드만 받는다 — 본실험 · 리허설 · 진단의 export 는 step 어댑터를 받지 않는다(11번 T6).
+        # 점검 step 어댑터는 점검 목적의 모델 모드만 받는다 — 본실험 · 리허설 · 진단의 export 는 step 어댑터를 받지 않는다.
         raise ExportRefused("check_step_scope", "점검 step 은 early_coord_check 의 모델 모드에서만(그때는 반드시) 준다")
     if check_step is not None and not _positive_int(check_step):
         raise ExportRefused("check_step", f"점검 step 은 bool 아닌 양의 정수다: {check_step!r}")

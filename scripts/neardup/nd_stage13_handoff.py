@@ -83,7 +83,7 @@ def main() -> int:
     picked = picked[:N]
 
     OUT.mkdir(parents=True, exist_ok=True)
-    # **줄끝을 LF 로 고정해 쓴다.** write_text 는 윈도에서 CRLF 로 바꿔 놓는데, 해시는 메모리의
+    # 줄끝을 LF 로 고정해 쓴다. write_text 는 윈도에서 CRLF 로 바꿔 놓는데, 해시는 메모리의
     # LF 문자열에서 계산되므로 파일 바이트와 통보한 해시가 어긋난다. 2026-09-25 실제로 그랬다
     # (바이트 068026bb… · LF 98cb81a8…). 받는 쪽이 바이트로 재검증하면 거기서 멈춘다.
     (OUT / "판독기준_v1.md").write_bytes(CRITERIA.encode("utf-8"))
@@ -109,7 +109,7 @@ def main() -> int:
         for k, r in enumerate(picked):
             w.writerow([f"SR-{k:02d}", r["행"], r["층"], r["구간"], r["판정"]])
 
-    # **내 판정을 먼저 봉인한다.** 2차 판독을 받은 뒤에 고치면 일치율이 뜻을 잃는다
+    # 내 판정을 먼저 봉인한다. 2차 판독을 받은 뒤에 고치면 일치율이 뜻을 잃는다
     mine = [{"pair_id": f"SR-{k:02d}", "verdict": r["판정"]} for k, r in enumerate(picked)]
     seal = hashlib.sha256(json.dumps(mine, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 

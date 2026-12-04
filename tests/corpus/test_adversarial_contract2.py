@@ -45,9 +45,9 @@ PILOT_CSV = REPO / "corpus" / "rules" / "limits_v0_pilot.csv"
 PILOT_SOURCES = REPO / "corpus" / "parse" / "sources.yaml"
 
 
-# ---------------------------------------------------------------------------
+
 # 공용 픽스처 행 · 헬퍼
-# ---------------------------------------------------------------------------
+
 
 ROW_RT = csv_row()  # 2011 ST RT 직경 const 3 [8,25) iso5817:C, KR-3.2.1
 ROW_LOF = csv_row(rule_id="KR-3.2.2-001", defect_code="401", limit_type="길이",
@@ -103,9 +103,9 @@ _GOOD_C_TEXT = (
 )
 
 
-# ===========================================================================
+
 # 1. finding #1 — inspection_method: 로더 계층은 실제로 막혔는가
-# ===========================================================================
+
 
 
 def test_inspection_method_is_a_frozen_contract_column():
@@ -177,9 +177,9 @@ def test_skeleton_and_audit_carry_the_axis(load):
     assert not SG.audit_skeletons(vt_sks, table, inspection_method="RT").ok
 
 
-# ===========================================================================
+
 # 2. finding #1 잔여 — 축이 소비 계층(limit_eval · stage1 · D 파생)에 전파되지 않았다
-# ===========================================================================
+
 
 
 def test_applicable_row_signature_has_inspection_method():
@@ -322,9 +322,9 @@ def test_rows_for_clause_narrows_then_applicable_row_reselects(load):
         LE.applicable_row(candidates, "2011", "ST", "RT", "iso5817", "C", D("12"))
 
 
-# ===========================================================================
+
 # 3. finding #4 — counts.json 사후 변조
-# ===========================================================================
+
 
 _ADOPTED = [
     {"image_id": "i1", "defects": [{"defect_code": "2011"}]},
@@ -453,9 +453,9 @@ def test_write_counts_roundtrip_still_validates(tmp_path):
     validate_counts(back, _ADOPTED)
 
 
-# ===========================================================================
+
 # 4. finding #5 — 결함 어휘 락
-# ===========================================================================
+
 
 
 @pytest.mark.parametrize(
@@ -504,9 +504,9 @@ def test_defect_lexicon_detectors_agree(text):
     assert NL.find_defect_tokens(text, lex), "전각·NFD 표기도 검출돼야 한다"
 
 
-# ===========================================================================
+
 # 5. finding #6a — 단위 대조
-# ===========================================================================
+
 
 
 def test_numeric_lock_discards_percent_value_written_as_mm():
@@ -570,9 +570,9 @@ def test_pair_lock_unit_sets_merge_across_defects():
     assert NL.check_pair_lock(text, [d_mm, d_pct], image_verdict="합격").ok
 
 
-# ===========================================================================
+
 # 6. finding #6b — 환각 표준 식별자
-# ===========================================================================
+
 
 
 def test_numeric_lock_control_text_with_whitelisted_standard_passes():
@@ -636,9 +636,9 @@ def test_numeric_lock_standard_body_named_in_korean_is_allowed_when_grounded():
     assert not NL.check_numeric_lock(text, _SK_CONST).ok
 
 
-# ===========================================================================
+
 # 7. G0 V0~V11 항목별 실재 대조 — 문자열 검색이 아니라 행동으로 본다
-# ===========================================================================
+
 
 
 def _checks_of(load, rows, **kw) -> set[str]:
@@ -740,9 +740,9 @@ def test_g0_v0_binds_accepted_files_to_the_processing_log(tmp_path, registry):
     assert "V0" in {v.check for v in ei.value.violations}
 
 
-# ===========================================================================
+
 # 8. 결정론 — 축이 늘어난 뒤에도 유지되는가
-# ===========================================================================
+
 
 
 def test_same_table_and_seed_twice_is_byte_identical(load):
@@ -818,9 +818,9 @@ def test_label_order_does_not_leak_into_other_labels(load):
         {s.sample_id: s.to_json_dict() for s in rev}
 
 
-# ===========================================================================
+
 # 9. 회귀 — 수정이 기존 계약을 깨지 않았는가
-# ===========================================================================
+
 
 
 def test_pilot_csv_still_loads_and_audits_clean():

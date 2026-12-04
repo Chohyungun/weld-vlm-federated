@@ -128,9 +128,9 @@ def test_결함_크롭과_그를_담은_정상_사진은_축소_해독이_달라
     assert "win_desc" in photo and photo["win_desc"].shape[1] == 32 * 18 and "desc32" in crop
 
 
-# ------------------------------------------------------------------------------------------
+
 # 종단간 — features → merge → candidates → verify (작은 합성 스테이징)
-# ------------------------------------------------------------------------------------------
+
 class _NoWait:
     @classmethod
     def from_config(cls, *a, **k):

@@ -150,7 +150,7 @@ def judge(root: Path, *, epochs: int, die_after: int) -> dict[str, Any]:
     floor = compare(root, "baseline", "baseline2")
     counts_equal = bool(pair.get("keys_equal") and pair["optimizer_steps"][0] == pair["optimizer_steps"][1]
                         and pair["supervised_tokens"][0] == pair["supervised_tokens"][1])
-    # 학습률 궤적은 **프로세스마다** 쌓인다 — 이어 간 프로세스의 꼬리에는 재개 뒤의 스텝만 있다. 스텝 번호로 맞대고
+    # 학습률 궤적은 프로세스마다 쌓인다 — 이어 간 프로세스의 꼬리에는 재개 뒤의 스텝만 있다. 스텝 번호로 맞대고
     # (겹치는 스텝의 값이 같다) 마지막 스텝이 같아야 한다. 목록째 비교하면 스텝이 셋보다 적게 남은 재개가 늘 떨어진다.
     lr_equal = False
     if pair.get("keys_equal"):

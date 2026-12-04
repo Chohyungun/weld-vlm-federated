@@ -43,9 +43,9 @@ def frozen_eval_ids() -> list[str]:
     return sorted(r["image_id"] for r in read_manifest(FROZEN) if r["split"] == "eval")
 
 
-# --------------------------------------------------------------------------------------
+
 # 1. 층은 A 의 모듈에서 온다 — 배선 시험
-# --------------------------------------------------------------------------------------
+
 
 def test_granularity_ladder_matches_track_a() -> None:
     """`ID_GRANULARITY` 가 A 의 `GRANULARITY["idq"]` 에서 None 뺀 것과 같은가."""
@@ -119,9 +119,9 @@ def test_no_local_cut_formula_in_scoring_module() -> None:
     assert "stratum_of" in imported, "채점기가 A 의 `stratum_of` 를 부르지 않는다"
 
 
-# --------------------------------------------------------------------------------------
+
 # 2. 판별력 — 완료 기준
-# --------------------------------------------------------------------------------------
+
 
 def _toy():
     """구간 2개 × 이미지 6장. 구간 안에 변별할 것이 남아 있는 인공 예다."""

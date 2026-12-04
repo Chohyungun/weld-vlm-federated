@@ -136,7 +136,7 @@ class UniRunSpec:
     config_path: Path | None = None
     #: 리허설 · 진단의 루트(`reh-*` · `fdiag-*`). 출력 · 초기 어댑터 · 재개 폴더가 모두 이 아래여야 한다(2판 §1-4 의 순서 4).
     run_root: Path | None = None
-    #: 비본실험 부모 — 이음새처럼 **파이썬 인자로만** 바꾼다(합성 시험이 임시 폴더를 준다). 없으면 `outputs/rehearsal_u`.
+    #: 비본실험 부모 — 이음새처럼 파이썬 인자로만 바꾼다(합성 시험이 임시 폴더를 준다). 없으면 `outputs/rehearsal_u`.
     non_main_parent: Path | None = None
     #: 착수 고정(`PIN.json`, 11번 §4) — 본실험은 비워 둘 수 없고, 시작 · 재개마다 지금 값과 맞댄다(`main_start_gate`).
     pin_path: Path | None = None
@@ -273,7 +273,7 @@ def _run_identity(spec: UniRunSpec, tag: str, *, client_idx: int, rows_digest: s
     }
 
 
-#: 재개 신원 가운데 **프로세서가 있어야 나오는** 두 필드. 모델을 올리기 전에는 다시 낼 수 없다.
+#: 재개 신원 가운데 프로세서가 있어야 나오는 두 필드. 모델을 올리기 전에는 다시 낼 수 없다.
 RESUME_POST_LOAD = ("gen_prefix_digest", "processor_config_sha256")
 
 
@@ -615,7 +615,7 @@ def _run_cell(spec: UniRunSpec, tag: str, *, client_idx: int, rows: list[dict],
         sha = _sha(full)
         verified: list[float] = []
         if payload is not None:
-            # 이어 받는 체크포인트가 **지금과 같은 신원**으로 쓰였고, 그 프로세스의 이음매 행이 원장에 있는지 맞댄다.
+            # 이어 받는 체크포인트가 지금과 같은 신원으로 쓰였고, 그 프로세스의 이음매 행이 원장에 있는지 맞댄다.
             if payload.get("identity_sha256") != sha:
                 raise CellRejected("resume_identity_mismatch",
                                    "재개 체크포인트의 신원 해시가 지금 실행과 다르다 — 적용하지 않는다")
@@ -638,7 +638,7 @@ def _run_cell(spec: UniRunSpec, tag: str, *, client_idx: int, rows: list[dict],
 
     hooks = dict(hooks or {})
     if armed is not None and armed.spec.tag == tag:
-        # 체크포인트 앞뒤의 중단 지점. 훅은 목적과 루트를 **문맥에서 다시 받는다**(2판 §1-3 의 막는 자리).
+        # 체크포인트 앞뒤의 중단 지점. 훅은 목적과 루트를 문맥에서 다시 받는다(2판 §1-3 의 막는 자리).
         from vlm.fault import FaultContext
 
         ctx = FaultContext(purpose=spec.purpose, run_root=Path(spec.run_root))
@@ -680,7 +680,7 @@ def _run_cell(spec: UniRunSpec, tag: str, *, client_idx: int, rows: list[dict],
                            f"갱신 {m['optimizer_steps']}/{want_steps}")
     if m.get("train_input_grid_observed") is None or sum(m["train_input_grid_observed"].values()) != len(rows):
         raise RuntimeError(f"{tag}: 관측 격자가 모든 학습 행을 세지 않았다")
-    # 감독 토큰 — 갱신 수와 함께 **둘 다** 기대값과 맞댄다(12번 §2-4). 기대값이 없으면(리허설 · 진단) 대조하지 않는다.
+    # 감독 토큰 — 갱신 수와 함께 둘 다 기대값과 맞댄다. 기대값이 없으면(리허설 · 진단) 대조하지 않는다.
     tokens_expected = _expected_tokens(spec, client)
     if tokens_expected is not None and int(m["supervised_tokens"]) != tokens_expected:
         raise RuntimeError(f"{tag}: 감독 토큰 {m['supervised_tokens']} ≠ 기대값 {tokens_expected} "

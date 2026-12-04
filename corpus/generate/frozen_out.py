@@ -144,19 +144,7 @@ def confirm_overwrite(directory: Path, *, action: str, flag: str,
         raise SystemExit(f"입력이 {got!r} 로 {want!r} 와 다르다 — 중단한다.")
 
 
-# ------------------------------------------------------------------ 계약 대조
-#
-# 봉인 계약서와 실물이 맞는지 보는 일은 **트리마다 답이 다르다.** 계약 구성원 일부가
-# `.gitignore` 로 추적 밖이라(`corpus/generate/cycle_pilot/*.jsonl`), 그 파일들은
-# 만든 트리에만 있고 새 체크아웃에는 없다. 그래서 "구성원이 실물과 맞는가" 를
-# 단순 존재 검사로 쓰면 만든 자리에서만 통과하고 다른 곳에서는 무조건 깨진다 — 실제로
-# 09-08 게이트가 그렇게 막혔다.
-#
-# 가르는 기준은 **git 이 그 이름을 추적하는가** 다.
-#   추적분이 없다  → 있어야 할 것이 사라진 것이다. **깨졌다.**
-#   미추적분이 없다 → 이 트리에 원본이 없을 뿐이다. 대조를 **건너뛰되 기록한다.**
-# 조용히 넘어가면 안 된다. 판정 결과에 건너뛴 이름이 남아야 다음 사람이 "이 트리에서는
-# 무엇을 못 봤는지" 를 안다.
+# 추적 파일 누락은 오류. 비공개 미추적 파일 누락은 건너뛴 목록에 기록한다.
 
 
 def tracked_names(directory: Path) -> frozenset[str] | None:
@@ -222,17 +210,9 @@ def _verify_present(directory: Path, *,
     return out
 
 
-#: 봉인처 명부는 `data.frozen_guard.EXPECTED_SEALED` 다(위 import). **계약서가 있는 디렉터리만
-#: 찾으면, 디렉터리째 사라진 봉인본은 목록에서 같이 사라진다.** 09-11 에 data/processed 가
-#: 비었을 때 이 도구는 "깨짐 0" 을 냈다(30번 §8-4 나). 그래서 무엇이 있어야 하는지를 따로
-#: 들고 대조한다. 상태 어휘(`SEALED_STATUSES`)마다 이 모듈이 내리는 판정:
-#:
-#: status  expected — 있어야 한다. 없으면 missing_contract(실패) 또는 absent_tree(알림)
-#:         restored — 소실 뒤 동일 바이트로 돌아왔다. 판정은 expected 와 **같다**
-#:         lost     — 소실이 기록됐다. 없으면 lost_recorded(알림, 실패 아님),
-#:                    다시 나타나면 lost_but_present(실패 — 같은 이름 재생성은 규약 1-6 위반)
-#:
-#: 명부 값(상태 갱신·항목 추가)은 `data/frozen_guard.py` 에서 판정에 따라 바꾼다 — 여기서 고치지 않는다.
+# EXPECTED_SEALED의 expected/restored는 존재를 검사한다.
+# lost는 부재를 허용하지만 같은 이름의 재생성은 오류로 처리한다.
+# 상태 변경은 data/frozen_guard.py에서만 한다.
 
 #: 실물이 있어야 하는 상태. 어휘에 단어가 늘면 시험이 멈춰 세운다 — 새 단어가 "있어야 하는지"
 #: 는 이쪽이 정해야 판정이 선다(`test_상태_어휘를_빠짐없이_판정한다`).

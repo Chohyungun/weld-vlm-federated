@@ -82,7 +82,7 @@ def _first_fold(frame: pd.DataFrame, n_splits: int, seed: int) -> np.ndarray:
         return test
     except ValueError:
         # 층화 불가(층 하나에 묶음 1개 등) → 층화 없이 묶음 단위로만 뗀다.
-        # 층화를 포기해도 **묶음 원자성은 절대 포기하지 않는다.**
+        # 층화를 포기해도 묶음 원자성은 절대 포기하지 않는다.
         groups = np.array(sorted(frame["group_id"].unique()))
         rng = np.random.default_rng(seed)
         rng.shuffle(groups)

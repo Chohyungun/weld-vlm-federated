@@ -165,7 +165,7 @@ def stage_apply(manifest, quality: int) -> int:
 
 def stage_manifest(manifest) -> int:
     """`rel_path` 와 `sha256` 만 갈아 끼운다. 분할·묶음·클래스는 손대지 않는다."""
-    # 이 단계 끝에서 manifest.csv 를 직접 덮어쓴다. 동결 후에는 진입에서 막는다 (80번 G11-1).
+    # 이 단계 끝에서 manifest.csv 를 직접 덮어쓴다. 동결 후에는 진입에서 막는다.
     assert_writable(V1, what="동결 매니페스트 디렉터리")
     from data.invariants import check_invariants
     from data.label_map import load_label_map

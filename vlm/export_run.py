@@ -71,7 +71,7 @@ PURPOSES = ("main", "rehearsal", "frame_diag", "early_coord_check")
 APPROVED_MEASURES: tuple = (_measure_env_real,)
 APPROVED_GENERATOR_LOADERS: dict[str, tuple] = {"model": (_generator_real,) if model_generator_available() else (),
                                                  "echo": (_generator_real,)}
-#: 등록하는 생성 조건 — greedy 1회 · 왼쪽 채움(07번 §13-3 다-7). 배치는 등록의 `generation.batch_size`(설정 `uni_batch_size`)가 정하고 모델 생성기가 그 값으로 돈다 — 묶음이면 대화 목록 렌더 + 왼쪽 채움(묶음 생성 1 판).
+#: 등록하는 생성 조건 — greedy 1회 · 왼쪽 채움. 배치는 등록의 `generation.batch_size`(설정 `uni_batch_size`)가 정하고 모델 생성기가 그 값으로 돈다 — 묶음이면 대화 목록 렌더 + 왼쪽 채움(묶음 생성 1 판).
 DECODING: dict[str, Any] = {"do_sample": False, "num_beams": 1}
 PADDING_SIDE = "left"
 
@@ -226,7 +226,7 @@ def run_export(*, folder: str | Path, tag: str, seed_index: int, mode: str, purp
         from vlm.export_generator import inner_impl_ids
 
         impl_ids.update(inner_impl_ids(purpose=purpose, standin_allowed=standin_allowed))
-    # 3′ 진단의 커밋된 영수증이면 대역 이음새를 받지 않는다 — **대역을 한 번도 부르기 전에**(2판 §1-4 의 순서 3, 외부 검토 8).
+    # 3′ 진단의 커밋된 영수증이면 대역 이음새를 받지 않는다 — 대역을 한 번도 부르기 전에(2판 §1-4 의 순서 3, 외부 검토 8).
     #    조상 검사는 이음새의 저장소가 아니라 이 모듈이 찾은 본체 체크아웃으로 한다.
     if purpose == "frame_diag" and not all(i["approved"] for i in impl_ids.values()):
         from evaluation.prereg_unified import ReceiptMissing, read_receipt
@@ -337,7 +337,7 @@ def run_export(*, folder: str | Path, tag: str, seed_index: int, mode: str, purp
                        "latency_ms": round(float(latency), 3), "gen_stop": out.gen_stop,
                        "n_new_tokens": int(out.n_new_tokens)}
                 if out.grid_thw is not None:
-                    # 관측 격자 — 줄에 싣고, 곁 파일은 생성 파일 **전체**에서 센다(이어 쓴 묶음도 앞 시도의 줄을 센다).
+                    # 관측 격자 — 줄에 싣고, 곁 파일은 생성 파일 전체에서 센다(이어 쓴 묶음도 앞 시도의 줄을 센다).
                     row["image_grid_thw"] = [int(v) for v in out.grid_thw]
                 if out.batch_n is not None:
                     row["batch_n"] = int(out.batch_n)                # 그 줄을 낸 호출의 묶음 크기 — 내용 해시 밖(content_key)

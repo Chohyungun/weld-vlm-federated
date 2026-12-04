@@ -40,9 +40,9 @@ from data.vt.labels import zip_member_index
 GEN_ID, GEN_NN, GEN_X, GEN_RAND = "id", "nn", "x", "rand"
 
 
-# ------------------------------------------------------------------------------------------
+
 # 기술자
-# ------------------------------------------------------------------------------------------
+
 def coarse_desc(gray: np.ndarray, size: tuple[int, int], sigmas: tuple[float, float]) -> np.ndarray:
     """거친 구조 기술자. `size` 는 (폭, 높이)."""
     x = cv2.resize(gray.astype(np.float32), tuple(size), interpolation=cv2.INTER_AREA)
@@ -114,9 +114,9 @@ def image_features(raw: bytes, *, is_normal: bool, rot90_k: int, cfg: dict) -> d
     return out
 
 
-# ------------------------------------------------------------------------------------------
+
 # 후보
-# ------------------------------------------------------------------------------------------
+
 def id_pairs(folder_of: dict[int, str], span: int) -> set[tuple[int, int]]:
     """G-id — 같은 폴더 안 id 차 1 ~ span."""
     by: dict[str, set[int]] = defaultdict(set)
@@ -201,9 +201,9 @@ class CrossTopK:
         self.score, self.photo, self.win = cs[rows, order], cp[rows, order], cw[rows, order]
 
 
-# ------------------------------------------------------------------------------------------
+
 # 검증
-# ------------------------------------------------------------------------------------------
+
 def verify_pair(xy_a, de_a, f_a, xy_b, de_b, f_b, *, ratio: float, reproj: float,
                 wh_a: tuple[int, int] | None = None, wh_b: tuple[int, int] | None = None) -> dict:
     """ORB 정합 + RANSAC. **질의는 A 다**(짝의 작은 id). 값은 원천 화소다.
@@ -238,9 +238,9 @@ def verify_pair(xy_a, de_a, f_a, xy_b, de_b, f_b, *, ratio: float, reproj: float
     return out
 
 
-# ------------------------------------------------------------------------------------------
+
 # 실행
-# ------------------------------------------------------------------------------------------
+
 def _paths(cfg: dict) -> dict:
     st = repo_path(cfg["staging_root"])
     return {"staging": st, "nd": st / "neardup", "chunks": st / "neardup" / "chunks",
@@ -609,9 +609,9 @@ def cmd_verify(cfg: dict, workers: int, chunk: int) -> int:
     return 0
 
 
-# ------------------------------------------------------------------------------------------
+
 # 대조 — 점수를 읽기 전에 등록한 두 대조(6판). 후보 · 검증을 바꾸지 않는 별도 단계다
-# ------------------------------------------------------------------------------------------
+
 def positive_pair_features(raw: bytes, *, is_normal: bool, cfg: dict) -> tuple[dict, dict]:
     """R-8b 와 같은 꼴의 옮긴 창 짝(원본의 frac 크기 창 둘, shift 만큼 옮긴 원점, 품질 q)의 특징 둘."""
     from data.vt.r8 import synth_pair

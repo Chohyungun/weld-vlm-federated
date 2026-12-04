@@ -16,9 +16,9 @@ import yaml
 from corpus.rules.limits_loader import EXPECTED_COLUMNS, load_limits
 from corpus.rules.schema import LimitRow, LimitsTable
 
-# ---------------------------------------------------------------------------
+
 # CSV 픽스처 (로더 테스트용 — 문자열 셀)
-# ---------------------------------------------------------------------------
+
 
 BASE_CSV_ROW: dict[str, str] = {
     "rule_id": "KR-3.2.1-001",
@@ -129,9 +129,9 @@ def load(write_limits, sources_path, registry):
     return _load
 
 
-# ---------------------------------------------------------------------------
+
 # 직접 구성 헬퍼 (limit_eval 테스트용 — 타입 있는 값)
-# ---------------------------------------------------------------------------
+
 
 _BASE_ROW_KWARGS: dict = {
     "rule_id": "T-001",

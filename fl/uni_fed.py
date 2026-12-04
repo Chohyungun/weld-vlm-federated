@@ -65,7 +65,7 @@ def client_strings(m: Mapping[str, Any], *, rows: Sequence[Mapping[str, Any]], c
     return {
         "uni-client-tag": str(client_tag),
         "uni-model-id": str(m["model_id"]),
-        # 클라이언트가 **실제로 올린** 판 — 서버가 등록값과 맞댄다. 판을 적지 않았으면 빈 문자열이다.
+        # 클라이언트가 실제로 올린 판 — 서버가 등록값과 맞댄다. 판을 적지 않았으면 빈 문자열이다.
         "uni-model-revision": "" if m.get("model_revision") is None else str(m["model_revision"]),
         "uni-train-rows-digest": train_rows_digest(list(rows)),
         "uni-grid-observed": _canonical(m.get("train_input_grid_observed")),
@@ -383,7 +383,7 @@ class UniFedRun:
                 # 로컬 칸과 같은 대조 — 관측 격자가 이 라운드의 학습 행을 모두 셌는가(`vlm/train_cell.py`).
                 raise UniFedRejected("grid_rows_mismatch",
                                      f"라운드 {server_round} 클라이언트 {idx} 의 격자 합 ≠ 학습 행 {c['num-examples']}")
-            # 감독 토큰은 라운드마다 참여자의 행 전체를 E 번 돈 값이다 — 기대값이 있으면 그 라운드에서 맞댄다(12번 §2-4).
+            # 감독 토큰은 라운드마다 참여자의 행 전체를 E 번 돈 값이다 — 기대값이 있으면 그 라운드에서 맞댄다.
             per[idx]["supervised-tokens"] = str(int(float(c["supervised-tokens"])))
         self.rounds[int(server_round)] = per
         self.final = (int(server_round), list(agg.ndarrays))
@@ -426,7 +426,7 @@ class UniFedRun:
         tags = self._one("uni-client-tag", per_client=True)
         if [tags[i] for i in range(K)] != self.client_tags:
             raise UniFedRejected("client_tags", f"참여자 태그 {tags} ≠ 서버의 {self.client_tags}")
-        # 클라이언트가 **실제로 학습한 것**을 서버의 등록값과 맞댄다(검수 14번 I-2). `_one` 은 참여자 사이 · 라운드 사이의
+        # 클라이언트가 실제로 학습한 것을 서버의 등록값과 맞댄다(검수 14번 I-2). `_one` 은 참여자 사이 · 라운드 사이의
         # 일치만 본다 — 셋이 같은 값으로 등록값과 다르면 여기서 걸린다. 기록에는 맞댄 뒤의 등록값이 오른다.
         from vlm.pilot_vlm import target_contract_sha256
 

@@ -62,7 +62,7 @@ from nd_stage5_lists import compile_rule  # noqa: E402
 
 csv.field_size_limit(10_000_000)
 KS = [1, 2, 3, 4, 5]
-#: 실행 보류를 푸는 인자. **길고 읽히는 이름으로 둔다** — 짧은 깃발은 뜻을 모르고도 붙는다.
+#: 실행 보류를 푸는 인자. 길고 읽히는 이름으로 둔다 — 짧은 깃발은 뜻을 모르고도 붙는다.
 ACK = "--구판-선택기-임을-인정함"
 EVAL_TARGET = 0.20
 EVAL_BAND = (0.18, 0.22)      # 얼린 값
@@ -180,7 +180,7 @@ def stratify(man: dict, comp: dict) -> dict:
     got: Counter = Counter()
     n_eval = 0
     eval_comps = set()
-    # 큰 성분부터, **넣는 쪽이 목표에서 덜 벗어나면** eval 로 보낸다. 결정론이고 씨앗이 없다.
+    # 큰 성분부터, 넣는 쪽이 목표에서 덜 벗어나면 eval 로 보낸다. 결정론이고 씨앗이 없다.
     for c in sorted(by_comp, key=lambda c: (-len(by_comp[c]), str(c))):
         add = Counter(stratum(i) for i in by_comp[c])
         cost_skip = sum((got[s] - want[s]) ** 2 for s in total)
@@ -208,7 +208,7 @@ def table(man: dict, edges: list, label: str) -> dict:
         big = max(sizes.values())
         st = stratify(man, comp)
         ev = st.pop("_eval_성분")
-        # **잔여 누출은 실제로 분할 경계를 넘는 간선이다.** 성분을 건너는 간선은 그 상한일 뿐이고,
+        # 잔여 누출은 실제로 분할 경계를 넘는 간선이다. 성분을 건너는 간선은 그 상한일 뿐이고,
         # 두 성분이 같은 쪽으로 가면 누출이 아니다. 둘을 함께 적어 상한과 실측을 구분한다.
         leak = sum(1 for a, b in edges if (comp[a] in ev) != (comp[b] in ev))
         out["k별"][k] = {
@@ -220,7 +220,7 @@ def table(man: dict, edges: list, label: str) -> dict:
             **st,
         }
     ok = [k for k in KS if out["k별"][k]["층화_가능"]]
-    # 철회된 규칙이 **산출물에 현행처럼 실리지 않게** 한다. 받는 쪽은 산출물을 규칙으로 읽는다.
+    # 철회된 규칙이 산출물에 현행처럼 실리지 않게 한다. 받는 쪽은 산출물을 규칙으로 읽는다.
     out["고르는_규칙"] = {
         "상태": "구판 · 철회됨 · 실행 보류",
         "현재_구현이_쓰는_구판_규칙": "층화가 가능해지는 가장 작은 k",
@@ -229,7 +229,7 @@ def table(man: dict, edges: list, label: str) -> dict:
         "새_정책_구현됨": False,
         "이_값을_현행_규칙으로_인용하지_마라": True,
     }
-    # `고른_k` 는 **값을 싣지 않는다.** 그 이름의 숫자는 표로 옮겨질 때 경고를 달고 가지 못한다.
+    # `고른_k` 는 값을 싣지 않는다. 그 이름의 숫자는 표로 옮겨질 때 경고를 달고 가지 못한다.
     # 구판 로직의 결과는 이름 자체가 경고인 칸에 둔다 — 이름을 지우지 않고는 옮길 수 없다.
     out["고른_k"] = None
     out["고른_k가_비어_있는_까닭"] = "새 k 선택 정책이 구현되지 않았다. 구판 값을 이 이름으로 실으면 현행 선택으로 읽힌다"
@@ -239,7 +239,7 @@ def table(man: dict, edges: list, label: str) -> dict:
 
 
 def main() -> int:
-    # **실행 보류를 코드로 건다.** 선택 로직이 철회된 구판이므로 명시적으로 그 사실을 인정한
+    # 실행 보류를 코드로 건다. 선택 로직이 철회된 구판이므로 명시적으로 그 사실을 인정한
     # 인자 없이는 산출물을 쓰지 않는다. 산출물이 남으면 나중에 누가 현행 결과로 읽는다.
     if ACK not in sys.argv[1:]:
         print("실행 보류 — k 선택 로직이 철회된 구판이고 새 정책은 구현되지 않았다.", flush=True)

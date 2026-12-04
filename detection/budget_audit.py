@@ -80,14 +80,14 @@ _CSV_COLUMNS = [
     "arg_momentum",
     "budget_fired_at",
     # 조기 종료 계측 3종. `stopper_true_count` 가 빈칸이면 "0 회 관측"이 아니라
-    # **"이 경로에는 stopper 계측이 없다"** 는 뜻이다. 74번 P9 정정.
+    # "이 경로에는 stopper 계측이 없다" 는 뜻이다. 74번 P9 정정.
     "stopper_class",
     "stopper_true_count",
     "stopper_calls",
     # 이 행의 값이 실측인가 재구성인가. 섞이면 산출물을 인용할 수 없다.
     "value_source",
     # 배치 수(`optimizer_steps`)와 갱신 횟수는 다르다 — Ultralytics 가 nbs=64 기준으로
-    # 누적한다(숨은 기본값 #10). 이 컬럼은 갱신 **시도** 수다(8-3, 2026-09-16): AMP
+    # 누적한다(숨은 기본값 #10). 이 컬럼은 갱신 시도 수다(8-3, 2026-09-16): AMP
     # GradScaler 가 inf/NaN 에서 건너뛴 시도도 센다. 실제 적용 수는 ②③ 의 meta.json
     # (`optimizer_updates_applied`)에만 있고 회계 열은 늘리지 않았다 — D 계약 조율 뒤 별건.
     "optimizer_updates",
@@ -98,7 +98,7 @@ _CSV_COLUMNS = [
     "loader_seed",
     "profile",
     # FedAvg 가 실제로 쓴 가중과 그 단위. 설계 결정 2(2026-09-02)로 통합형은 감독 토큰
-    # 총합이 됐고, 검출은 표본 수다. **어느 단위로 잰 값인지 산출물이 말해야** RQ2 를
+    # 총합이 됐고, 검출은 표본 수다. 어느 단위로 잰 값인지 산출물이 말해야 RQ2 를
     # 해석할 수 있다 — 단위가 바뀌면 C3 비중이 1.52배 움직인다.
     "fedavg_weight",
     "fedavg_weight_unit",
@@ -127,8 +127,8 @@ class AccountingCell:
     budget_fired_at: int | None = None
     #: 실제로 끼워진 stopper 의 클래스 이름. 빈 문자열이면 계측이 없다는 뜻이다.
     stopper_class: str = ""
-    #: 스텁이 참을 돌려준 횟수. **`None` 은 "0 회"가 아니라 "계측 없음"이다.**
-    #: 기본값을 0 으로 두면 아무도 재지 않은 셀이 조용히 통과한다(74번 P9).
+    #: 스텁이 참을 돌려준 횟수. `None` 은 "0 회"가 아니라 "계측 없음"이다.
+    #: 기본값을 0 으로 두면 아무도 재지 않은 셀이 조용히 통과한다.
     stopper_true_count: int | None = None
     #: stopper 가 호출된 횟수. epoch 수와 맞아야 학습 루프가 그 게이트를 실제로 지났다.
     stopper_calls: int | None = None
@@ -141,7 +141,7 @@ class AccountingCell:
     participated: bool = True
     #: "measured" | "reconstructed". 재구성 셀은 감사 보고서에 따로 센다.
     value_source: str = "measured"
-    #: FedAvg 가 실제로 쓴 가중. **`None` 은 "0" 이 아니라 "미기록" 이다** — 0 을 기본값으로
+    #: FedAvg 가 실제로 쓴 가중. `None` 은 "0" 이 아니라 "미기록" 이다 — 0 을 기본값으로
     #: 두면 아무도 기록하지 않은 셀이 "가중 0" 으로 읽히고, 그것이 P9 와 같은 종류의 혼동이다.
     fedavg_weight: float | None = None
     #: "num_examples"(검출) | "supervised_tokens"(통합형, 설계 결정 2). 빈 문자열은 미기록.
@@ -192,15 +192,15 @@ class AuditReport:
     failures: list[str] = field(default_factory=list)
     total_epochs_by_client: dict[int, int] = field(default_factory=dict)
     total_optimizer_steps: int = 0
-    #: 갱신 **시도** 수 합(8-3). 배치 수와 다르고(숨은 기본값 #10) 실제 적용 수와도 다르다 —
+    #: 갱신 시도 수 합(8-3). 배치 수와 다르고(숨은 기본값 #10) 실제 적용 수와도 다르다 —
     #: AMP 가 건너뛴 시도가 포함된다. 세 시드 본실험 값(71,202)은 이 의미다.
     total_optimizer_updates: int = 0
-    #: 재개해서 이어 간 셀 목록. **실패가 아니다** — 재개는 정당한 복구 수단이다.
+    #: 재개해서 이어 간 셀 목록. 실패가 아니다 — 재개는 정당한 복구 수단이다.
     #: 다만 이어 간 런은 무중단 런과 다른 궤적을 그리므로 보고서에 드러나 있어야 한다.
     resumed_cells: list[list[int]] = field(default_factory=list)
     #: 값이 실측이 아니라 재구성인 셀. 이것도 실패가 아니지만 인용 전에 알아야 한다.
     reconstructed_cells: list[list[int]] = field(default_factory=list)
-    #: **통과도 실패도 아닌 것.** 검사가 원리적으로 적용되지 않은 항목을 여기 적는다.
+    #: 통과도 실패도 아닌 것. 검사가 원리적으로 적용되지 않은 항목을 여기 적는다.
     #: 이 목록이 비어 있지 않다면 그 셀의 근거는 회계가 아니라 다른 산출물에 있다.
     notes: list[str] = field(default_factory=list)
 
@@ -260,8 +260,8 @@ class AccountingMatrix:
                 failures.append(f"클라이언트 {c}: 총 epoch {t} != N={self.total_epochs}")
 
         # (4) 조기 종료가 실제로 걸리지 않았는가 — 74번 P9 정정본.
-        #
-        #     이전 판은 리터럴 0 을 읽어 **어떤 경우에도 통과했다.** 지금은 실패할 수
+
+        #     이전 판은 리터럴 0 을 읽어 어떤 경우에도 통과했다. 지금은 실패할 수
         #     있는 것만 검사하고, 검사가 적용되지 않는 셀은 통과시키는 대신 `notes` 에
         #     적어 근거가 다른 곳에 있음을 산출물에 남긴다.
         uninstrumented: list[tuple[int, int]] = []
@@ -275,7 +275,7 @@ class AccountingMatrix:
                     f"라운드 {r} 클라이언트 {c}: stopper 가 스텁이 아니다 "
                     f"({cell.stopper_class}) — 조기 종료가 구조적으로 가능한 상태다"
                 )
-            # **재개한 셀은 이 프로세스가 돈 epoch 만 stopper 를 지난다.** `epochs_ran` 은
+            # 재개한 셀은 이 프로세스가 돈 epoch 만 stopper 를 지난다. `epochs_ran` 은
             # 라운드 누적치라 그대로 비교하면 재개 런이 무조건 실패한다 — §4-6 게이트
             # 실행에서 실제로 그렇게 났다(33 epoch 누적 대 이번 프로세스 2회).
             # 검출의 resumed_from_epoch은 전역 좌표다. E에서 이를 바로 빼면
@@ -308,7 +308,7 @@ class AccountingMatrix:
             )
 
         # (4'') 가중 단위 일관성 — 같은 run 안에서 단위가 갈리면 집계가 두 목적함수를
-        #      섞은 것이다. 설계 결정 2 가 통합형을 감독 토큰으로 옮겼으므로 **칸 안에서**
+        #      섞은 것이다. 설계 결정 2 가 통합형을 감독 토큰으로 옮겼으므로 칸 안에서
         #      단위가 하나인지 여기서 지킨다.
         units = {c.fedavg_weight_unit for c in self.cells.values() if c.fedavg_weight_unit}
         if len(units) > 1:

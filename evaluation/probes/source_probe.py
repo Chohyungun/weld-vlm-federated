@@ -141,7 +141,7 @@ def roc_auc(scores: Sequence[float], labels: Sequence[int]) -> float:
     return float((ranks[y == 1].sum() - pos * (pos + 1) / 2) / (pos * neg))
 
 
-# --- 이미지 변환 (P3) ----------------------------------------------------------
+# 이미지 변환 (P3)
 
 def patch_shuffle(arr: np.ndarray, patch: int = PATCH_SIZE, seed: int = SEED) -> np.ndarray:
     """16×16 패치를 무작위 재배열한다. **텍스처만 남고 배치 정보가 사라진다.**
@@ -171,7 +171,7 @@ def downscale(arr: np.ndarray, size: int = LOWRES_SIZE) -> np.ndarray:
     return arr[np.ix_(ys, xs)]
 
 
-# --- 실행 결과 -----------------------------------------------------------------
+# 실행 결과
 
 @dataclass(frozen=True)
 class SourceProbeResult:

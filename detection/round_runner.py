@@ -52,7 +52,7 @@ FIXED_OVERRIDES: dict[str, Any] = {
     "batch": 32,
     "imgsz": 640,
     "deterministic": True,
-    # 학습 DataLoader 워커 수. Ultralytics 기본값과 같은 8 이지만 **명시 등록**한다(15번 G10) —
+    # 학습 DataLoader 워커 수. Ultralytics 기본값과 같은 8 이지만 명시 등록한다 —
     # 워커 수가 워커 시드 배정을 정하고 그것이 증강 난수열을 정하므로 사실상 공통 고정 항목이다.
     # 값을 바꾸면 bit 등가가 깨진다(연구 책임자가 8→4 를 기각한 이유). 검증 로더는 래퍼가 0 으로 만든다.
     "workers": 8,
@@ -65,10 +65,10 @@ FIXED_OVERRIDES: dict[str, Any] = {
 }
 
 
-#: 파일럿 프로파일. **본실험과 값이 다르지만 파일럿 안에서는 다섯 칸이 전부 같은 값을 쓴다.**
+#: 파일럿 프로파일. 본실험과 값이 다르지만 파일럿 안에서는 다섯 칸이 전부 같은 값을 쓴다.
 #: 공통 고정이 금지하는 것은 "칸마다 다른 값"이지 "실험마다 다른 값"이 아니다. 프로파일을
 #: 통째로 교체하게 만들어서, 칸별로 몰래 다른 값을 넣는 경로만 계속 막는다.
-#:
+
 #: 파일럿에서도 풀지 않는 것: patience(조기 종료 금지), optimizer 명시 고정,
 #: mlflow=False, save/val=False. 규칙을 풀면 파일럿이 검증하는 대상이 본실험과 달라진다.
 FIXED_PILOT: dict[str, Any] = {
@@ -78,12 +78,12 @@ FIXED_PILOT: dict[str, Any] = {
     "close_mosaic": 1,  # E=2 라 10 이면 한 번도 발화하지 않는다
 }
 
-#: **계측 전용.** `deterministic=False` 하나만 다르다. 결정성 비용이 얼마인지는 실측 없이는
+#: 계측 전용. `deterministic=False` 하나만 다르다. 결정성 비용이 얼마인지는 실측 없이는
 #: 알 수 없고, 그 값은 GPU 부하 판단의 입력이다. 그렇다고 `extra_overrides` 로 공통 고정을
 #: 뚫는 구멍을 내면 칸별로 몰래 값을 바꾸는 경로가 함께 열린다 — 프로파일을 통째로 바꾸는
-#: 기존 방식을 그대로 쓰고, **이름으로 산출물에 표시가 남게** 한다.
-#:
-#: **이 프로파일로 만든 가중치는 실험 산출물이 아니다.** 다섯 칸 중 어디에도 쓰지 않는다.
+#: 기존 방식을 그대로 쓰고, 이름으로 산출물에 표시가 남게 한다.
+
+#: 이 프로파일로 만든 가중치는 실험 산출물이 아니다. 다섯 칸 중 어디에도 쓰지 않는다.
 FIXED_PROBE_NONDET: dict[str, Any] = {**FIXED_OVERRIDES, "deterministic": False}
 
 #: 이름으로 프로파일을 고른다. 호출자가 dict 을 직접 조립하지 못하게 한다.
@@ -112,38 +112,38 @@ class RoundResult:
     lr_trace: list[tuple[int, float]] = field(default_factory=list)
     stopper_calls: list[tuple[int, float | None]] = field(default_factory=list)
     #: 실제로 끼워진 stopper 의 클래스 이름. 스텁 교체가 실패하면 여기가 달라진다 —
-    #: 회계 검사 (4)가 이 값으로 실패할 수 있게 됐다(74번 감사 P9 정정).
+    #: 회계 검사 (4)가 이 값으로 실패할 수 있게 됐다.
     stopper_class: str = ""
     #: stopper 가 참을 돌려준 횟수. 스텁에서 읽은 실측이며 상수가 아니다.
     stopper_true_count: int | None = None
     budget_fired_at: int | None = None
     peak_vram_gb: float = 0.0
-    #: `optimizer_step` 호출 수 = 갱신 **시도** 수. `optimizer_steps`(배치 수)와 다르다 —
+    #: `optimizer_step` 호출 수 = 갱신 시도 수. `optimizer_steps`(배치 수)와 다르다 —
     #: Ultralytics 가 `nbs=64` 기준으로 누적하기 때문이다(숨은 기본값 #10).
-    #: 8-3(34번 §3-1): 이름은 세 시드 meta·원자 로그 지표·재개 payload 와의 뒤호환을 위해
+    #: 8-3: 이름은 세 시드 meta·원자 로그 지표·재개 payload 와의 뒤호환을 위해
     #: 유지한다. 의미를 이름에 새긴 별칭은 `optimizer_step_attempts`(프로퍼티).
     optimizer_updates: int = 0
     #: 실제로 `optimizer.step()` 이 호출된 횟수. AMP `GradScaler` 가 inf/NaN 기울기에서 건너뛴
-    #: 시도는 빠진다. **None = 미계측**(구판 재개 payload 에 이 값이 없어 이전 프로세스 몫을
-    #: 알 수 없음). 0 으로 접으면 "전 스텝 스킵" 이라는 강한 주장이 된다(74번 P9 규약).
+    #: 시도는 빠진다. None = 미계측(구판 재개 payload 에 이 값이 없어 이전 프로세스 몫을
+    #: 알 수 없음). 0 으로 접으면 "전 스텝 스킵" 이라는 강한 주장이 된다.
     optimizer_updates_applied: int | None = None
     #: 재개해서 이어 간 실행인가. 이어 간 런은 무중단 런과 다른 궤적을 그리므로
     #: 회계에 남겨야 한다(`detection/resume.py` 참조).
     resumed_from_epoch: int | None = None
-    #: 이 런에서 **실제로 호출된** 게이트 이름과 그 결과(cudnn 실효값 포함).
-    #: 통과 여부가 아니라 판정을 했는지를 산출물이 증명하게 한다(80번 G1-6).
+    #: 이 런에서 실제로 호출된 게이트 이름과 그 결과(cudnn 실효값 포함).
+    #: 통과 여부가 아니라 판정을 했는지를 산출물이 증명하게 한다.
     gates_evaluated: list[str] = field(default_factory=list)
     gate_results: dict[str, Any] = field(default_factory=dict)
     #: 검증 DataLoader 의 실효 워커 수. None = 미계측(B 이전 코드로 돈 산출물, 시드 1 ②③),
     #: 0 = 접촉점 6(B) 적용, 그 외 = B 가 꺼진 채 돈 실측값. ②③ 은 meta.json 으로, ④ 는 메트릭·
-    #: 원자 로그 지표 행으로 남는다(14번 §B-3, 15번 G3). accounting.csv 열은 늘리지 않는다.
+    #: 원자 로그 지표 행으로 남는다. accounting.csv 열은 늘리지 않는다.
     val_loader_workers: int | None = None
     epochs_this_process: int | None = None
     loader_reseed_per_epoch: bool = False
     loader_seed: int | None = None
     loader_reseeds: list[tuple[int, int]] = field(default_factory=list)
     profile: str = ""
-    #: 8-1(34번 §3-1): 재개 직전에 옮겨 둔 이전 프로세스의 `results.csv` 파일 이름(save_dir 상대).
+    #: 8-1: 재개 직전에 옮겨 둔 이전 프로세스의 `results.csv` 파일 이름(save_dir 상대).
     #: None = 옮긴 것이 없다 — 재개가 아니거나, `project` 를 주지 않았거나, 파일이 없었다.
     #: 병합은 학습 경로가 아니라 읽기 전용 유틸이 한다(`detection/results_merge.py`).
     results_csv_preserved: str | None = None
@@ -278,7 +278,7 @@ def train_round(
     Raises:
         ValueError: 5칸 공통 고정 항목을 덮어쓰려 하면 실패한다.
     """
-    # 공통 고정 위반은 ultralytics 를 로드하기 **전에** 잡는다. 설정 오류를 알아내는 데
+    # 공통 고정 위반은 ultralytics 를 로드하기 전에 잡는다. 설정 오류를 알아내는 데
     # optional 의존성이 필요할 이유가 없고, 그래야 이 검사가 어느 환경에서든 돈다.
     loader_reseed_per_epoch = validate_loader_policy(loader_reseed_per_epoch)
     if profile not in PROFILES:
@@ -326,7 +326,7 @@ def train_round(
         _ul_settings.update({"mlflow": False})
 
     # 체크리스트 18 — 게이트 실호출. Ultralytics 의 `deterministic: True` 와 별개로
-    # torch 쪽 cudnn 플래그를 우리가 직접 걸고 **실효값을 결과에 남긴다**(80번 D13).
+    # torch 쪽 cudnn 플래그를 우리가 직접 걸고 실효값을 결과에 남긴다.
     from fl.run_gates import apply_run_gates
 
     gates = apply_run_gates(cell=f"det_r{round_idx}_c{client_idx}")
@@ -335,7 +335,7 @@ def train_round(
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
-    # 재개 상태는 트레이너를 만들기 **전에** 읽는다. 신원이 어긋나면 학습을 시작조차
+    # 재개 상태는 트레이너를 만들기 전에 읽는다. 신원이 어긋나면 학습을 시작조차
     # 하지 않는 것이 맞다 — 시작한 뒤에 거부하면 GPU 시간만 버린다.
     resume_state = None
     identity = None
@@ -359,9 +359,9 @@ def train_round(
         if resume_state is not None:
             validate_detection_resume(resume_state)
 
-    # 8-1(34번 §3-1): 상류가 트레이너 생성 시 같은 save_dir 의 `results.csv` 를 지운다. 재개라면
-    # 이전 프로세스의 loss 행을 **트레이너를 만들기 전에** 옆 이름으로 옮겨 보존한다(삭제 없음).
-    # **`validate_detection_resume` 뒤에 있어야 한다** — 거부될 재개가 파일을 건드리면 안 된다.
+    # 8-1: 상류가 트레이너 생성 시 같은 save_dir 의 `results.csv` 를 지운다. 재개라면
+    # 이전 프로세스의 loss 행을 트레이너를 만들기 전에 옆 이름으로 옮겨 보존한다(삭제 없음).
+    # `validate_detection_resume` 뒤에 있어야 한다 — 거부될 재개가 파일을 건드리면 안 된다.
     results_csv_preserved = None
     if resume_state is not None and "project" in overrides:
         results_csv_preserved = _preserve_results_csv(
@@ -382,7 +382,7 @@ def train_round(
     )
     previous = resume_state.payload if resume_state is not None else {}
     trainer.n_optimizer_updates = int(previous.get("optimizer_updates", 0))
-    # 8-3: 적용 수도 이전 프로세스 몫을 잇는다. 구판 payload 에 없으면 **미상**이고, 그
+    # 8-3: 적용 수도 이전 프로세스 몫을 잇는다. 구판 payload 에 없으면 미상이고, 그
     # 미상 표식을 다음 체크포인트까지 전파한다 — 전파하지 않으면 재개 한 번 뒤에 결손된
     # 값이 확정값으로 보고되고 그 차이가 "AMP 스킵 증거" 로 읽힌다(정적 검토 Important).
     applied_known = resume_state is None or previous.get("optimizer_updates_applied") is not None
@@ -407,7 +407,7 @@ def train_round(
             resumed_epochs=int(getattr(resume_state, "epochs_ran_in_round", 0) or 0),
             resumed_steps=resumed_steps,
         )
-        # 예산 콜백보다 **뒤에** 등록한다. 예산이 `stop` 을 켠 마지막 epoch 에서도
+        # 예산 콜백보다 뒤에 등록한다. 예산이 `stop` 을 켠 마지막 epoch 에서도
         # 체크포인트가 남아야, 그 직후 죽었을 때 라운드를 다시 돌지 않는다.
         trainer.add_callback("on_fit_epoch_end", checkpointer)
 

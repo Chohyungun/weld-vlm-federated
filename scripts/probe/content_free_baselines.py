@@ -150,7 +150,7 @@ def compute_baselines(params, *, position_axis: bool = True, log=print) -> dict:
 
     baselines: dict[str, dict] = {}
 
-    # --- 자명 규칙 (구간을 쓰지 않는다) -------------------------------------------------
+    # 자명 규칙 (구간을 쓰지 않는다)
     for name, pred in (("all_positive", classes), ("constant_porosity", ["2011"])):
         rule = fit_trivial(name, pred, fit_ids, gold_fit_s, classes)
         baselines[name] = _score_rule(rule, eval_ids, gold_eval_s, classes, snapshot)
@@ -158,7 +158,7 @@ def compute_baselines(params, *, position_axis: bool = True, log=print) -> dict:
         log(f"[{name:20s}] F1 {b['macro_f1']:.4f} · AP(H) {b[HARD]['macro_ap']:.4f} "
               f"· AP(F) {b[FREQ]['macro_ap']:.4f}")
 
-    # --- idq 사다리 (주 대조선 idq512) --------------------------------------------------
+    # idq 사다리 (주 대조선 idq512)
     for k in ID_GRANULARITY:
         rule = fit_idq(k, fit_ids, gold_fit_s, classes, snapshot=snapshot)
         key = f"idq{k}"
@@ -168,7 +168,7 @@ def compute_baselines(params, *, position_axis: bool = True, log=print) -> dict:
         log(f"[{key:20s}] F1 {b['macro_f1']:.4f} · AP(H) {b[HARD]['macro_ap']:.4f} "
               f"· AP(F) {b[FREQ]['macro_ap']:.4f}{mark}")
 
-    # --- 평가셋 적합판 (상한, 게이트 아님) ----------------------------------------------
+    # 평가셋 적합판 (상한, 게이트 아님)
     shortcut: dict[str, dict] = {}
     for k in (64, PRIMARY_K):
         rule = fit_idq(k, eval_ids, gold_eval_s, classes, snapshot=snapshot,
@@ -178,7 +178,7 @@ def compute_baselines(params, *, position_axis: bool = True, log=print) -> dict:
         log(f"[__shortcut__ idq{k:<5d}] F1 {b['macro_f1']:.4f} · AP(H) "
               f"{b[HARD]['macro_ap']:.4f} · AP(F) {b[FREQ]['macro_ap']:.4f} (평가셋 적합 상한)")
 
-    # --- 자기 검사: 등록 상수 재현 --------------------------------------------------------
+    # 자기 검사: 등록 상수 재현
     got = baselines[f"idq{PRIMARY_K}"]["macro_f1"]
     want = REGISTERED["idq512_macro_f1"]
     selfcheck = {

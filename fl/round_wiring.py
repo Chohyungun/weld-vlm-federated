@@ -41,15 +41,15 @@ __all__ = [
     "finalize_accounting",
 ]
 
-#: 서버가 클라이언트에 내려보내는 라운드 번호 키. **flwr 는 1부터 센다.**
+#: 서버가 클라이언트에 내려보내는 라운드 번호 키. flwr 는 1부터 센다.
 #: 리터럴로 쓰지 마라 — 두 배선이 다른 이름을 쓰다가 `flwr run` 경로가 죽었다(F1).
 SERVER_ROUND_KEY = "server-round"
 
 #: 실험 연합 칸. 라운드 루프는 칸이 무엇이든 같은 코드를 탄다.
 FED_CELLS = ("sep_fed", "uni_fed")
 
-#: 배선 자체를 검사하는 칸 — **실험 칸이 아니다.** 더미 2텐서로 서버 루프·전략 검사·
-#: 회계 마감을 끝까지 돌린다(80번 G10-2). 이 칸의 산출물 디렉터리에는 반드시
+#: 배선 자체를 검사하는 칸 — 실험 칸이 아니다. 더미 2텐서로 서버 루프·전략 검사·
+#: 회계 마감을 끝까지 돌린다. 이 칸의 산출물 디렉터리에는 반드시
 #: `DO_NOT_CITE.md` 가 함께 쓰인다.
 SMOKE_CELL = "smoke"
 ALL_CELLS = FED_CELLS + (SMOKE_CELL,)
@@ -95,12 +95,12 @@ def make_round_recorder(
                     # 판정 2 — 가중 단위를 산출물이 말하게 한다(RQ2 해석 재료).
                     "supervised_tokens": float(m.get("supervised-tokens", 0.0)),
                     "fedavg_weight": float(m.get(WEIGHT_KEY, 0.0)),
-                    # B 증빙(15번 G3·G7) — 검증 로더 실효 워커 수. -1 = 미계측(스모크·⑦·B 이전 원장),
+                    # B 증빙 — 검증 로더 실효 워커 수. -1 = 미계측(스모크·⑦·B 이전 원장),
                     # 0 = 접촉점 6 적용. 라운드당 클라이언트 지표가 8→9 가 된다(시드 1 ④ 원장은 8).
                     "val_loader_workers": float(m.get("val-loader-workers", -1)),
                 },
                 bytes_up=up,
-                # 하향은 **따로 잰 값이 아니다.** `payload_bytes_down` 을 세팅하는 코드가
+                # 하향은 따로 잰 값이 아니다. `payload_bytes_down` 을 세팅하는 코드가
                 # 저장소에 없어(`AggregationResult` 에 그 필드가 없다) 항상 상향 값이 들어간다.
                 # 사전실험 세 시드의 연합 원장(`fl/sep_fed/atomic_log.csv`)도 시드마다 1,500행
                 # 전부 `bytes_down == bytes_up` 이다.

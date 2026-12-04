@@ -103,8 +103,8 @@ class NoEarlyStopping:
         self.possible_stop: bool = False
         self.best_fitness = 0.0
         self.calls: list[tuple[int, float | None]] = []
-        #: 참을 돌려준 횟수. 이 스텁에서는 0 이 유지되지만 **회계는 이 값을 읽는다** —
-        #: 이전 판은 회계 쪽에 0 을 리터럴로 박아 검사가 공허했다(74번 감사 P9).
+        #: 참을 돌려준 횟수. 이 스텁에서는 0 이 유지되지만 회계는 이 값을 읽는다 —
+        #: 이전 판은 회계 쪽에 0 을 리터럴로 박아 검사가 공허했다.
         #: 값이 어디서 오는지가 요점이다. 진짜 stopper 가 끼워지면 `stopper_class` 가
         #: 그것을 잡는다.
         self.true_count: int = 0
@@ -127,7 +127,7 @@ class RoundBudget:
     def __init__(self, local_epochs: int, resumed_epochs: int = 0) -> None:
         self.local_epochs = int(local_epochs)
         #: 재개 전에 이 라운드에서 이미 돈 epoch 수. 예산은 라운드 전체를 세야 하므로
-        #: 이 값을 더하지 않으면 재개한 라운드가 E epoch 을 **다시** 돌아 학습량 등가가 깨진다.
+        #: 이 값을 더하지 않으면 재개한 라운드가 E epoch 을 다시 돌아 학습량 등가가 깨진다.
         self.resumed_epochs = int(resumed_epochs)
         self.fired_at_epoch: int | None = None
         self.epochs_ran: int = int(resumed_epochs)
@@ -235,9 +235,9 @@ class FedDetectionTrainer(DetectionTrainer):
         self.injection_digest: list[float] = []
         self.budget: RoundBudget | None = None
         self.loader_reseed: LoaderReseed | None = None
-        #: `optimizer_step` 호출(= 갱신 **시도**) 횟수. 배치 수와 다르다 — `optimizer_step` 주석 참조.
-        #: 8-3(34번 §3-1): 이름은 재개 payload 키·세 시드 meta·원자 로그 지표와의 뒤호환을 위해
-        #: 그대로 두고 의미는 **시도 수**다. 실제 적용 수는 `n_optimizer_updates_applied`.
+        #: `optimizer_step` 호출(= 갱신 시도) 횟수. 배치 수와 다르다 — `optimizer_step` 주석 참조.
+        #: 8-3: 이름은 재개 payload 키·세 시드 meta·원자 로그 지표와의 뒤호환을 위해
+        #: 그대로 두고 의미는 시도 수다. 실제 적용 수는 `n_optimizer_updates_applied`.
         self.n_optimizer_updates: int = 0
         #: 실제 적용 수의 재개분 baseline(이전 프로세스 몫). `round_runner` 가 넣는다.
         self.applied_base: int = 0
@@ -262,7 +262,7 @@ class FedDetectionTrainer(DetectionTrainer):
 
         if self._loader_reseed_per_epoch:
             # `on_train_epoch_start` 는 학습 루프에서 `enumerate(self.train_loader)` 와
-            # close_mosaic 재적용보다 **앞**에 발화한다. 그래서 여기서 다시 시드하면
+            # close_mosaic 재적용보다 앞에 발화한다. 그래서 여기서 다시 시드하면
             # 그 epoch 이 쓰는 순열이 전부 새 시드에서 나온다.
             self.loader_reseed = LoaderReseed(
                 int(self.args.seed) if self._loader_seed is None else int(self._loader_seed)

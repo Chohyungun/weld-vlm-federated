@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LABELS = ROOT / "data/interim/aihub_labels"
 OUT_ROOT = ROOT / "_workspace" / "2026-09-25-metadata"
 
-#: 치수 기준 판정에 쓸 수 있는 정보로 읽힐 만한 **키 이름** — 넓게 잡고 사람이 나중에 거른다.
+#: 치수 기준 판정에 쓸 수 있는 정보로 읽힐 만한 키 이름 — 넓게 잡고 사람이 나중에 거른다.
 DIM_HINT = re.compile(
     r"thick|두께|mm|pixel|픽셀|해상도|resolution|spacing|pitch|scale|배율|눈금|iqi|penetrameter|투과도|"
     r"wire|와이어|magnif|sod|sfd|focal|distance|거리|kv|ma|expos|노출",
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
             fail_examples["zip_열기"][type(e).__name__] += 1
             continue
         with z:
-            # 확장자로 거르되 **전체 구성원 수와 배제 수를 남긴다.** 허용목록은 조용히 자료를 버릴 수 있다.
+            # 확장자로 거르되 전체 구성원 수와 배제 수를 남긴다. 허용목록은 조용히 자료를 버릴 수 있다.
             members = z.namelist()
             names = [n for n in members if n.lower().endswith(".json")]
             acct["구성원_전체"] += len(members)
@@ -136,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
                     keys.setdefault(k, Counter()).update(tc)
                 for k, ls in l_local.items():
                     lens.setdefault(k, []).extend(ls)
-                # **파일 하나에 키 하나씩만 센다.** 배열 안이 스칼라면 같은 키가 두 표에 다 들어와
+                # 파일 하나에 키 하나씩만 센다. 배열 안이 스칼라면 같은 키가 두 표에 다 들어와
                 # 따로 더하면 한 파일을 두 번 센다(예: {"a": [1, 2]} 의 `a[]`).
                 for k in set(k_local) | set(l_local):
                     files_with_key[k] += 1

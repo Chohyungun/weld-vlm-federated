@@ -104,9 +104,9 @@ def apply_run_gates(
                 f"전제 위의 평균이 된다: {detail}"
             )
     else:
-        # **통과로 적지 않는다 — 지문이 2개 미만이면.** 구판은 `if prints:` 라서 지문
+        # 통과로 적지 않는다 — 지문이 2개 미만이면. 구판은 `if prints:` 라서 지문
         # 1개짜리 호출(통합형 학습이 정확히 그렇다)이 대조 없이 `cells_identical: true`
-        # 를 기록했다(85번 ⑦). 대조는 두 개부터 성립한다. 하나는 자기 자신과 같을
+        # 를 기록했다. 대조는 두 개부터 성립한다. 하나는 자기 자신과 같을
         # 뿐이고, 그것을 통과로 적는 것이 이 게이트가 잡으려던 무이빨 형태다.
         results["cells_identical"] = None
         results["cells_identical_note"] = (

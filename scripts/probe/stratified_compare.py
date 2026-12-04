@@ -82,7 +82,7 @@ def main() -> int:
         return structure_only(args, frozen, n_tv, pop.classes)
 
     ks = list(ID_GRANULARITY) if args.ladder else [args.k]
-    # 본채점(`score_cells.py score`)과 **같은 함수**로 표를 만든다. 지름길 규칙은 그 안에서
+    # 본채점(`score_cells.py score`)과 같은 함수로 표를 만든다. 지름길 규칙은 그 안에서
     # 하나의 모델로 들어간다 — 판별력 시험. 여기는 기본 K 의 구간별 상세를 추가로 남긴다.
     out = stratified_table(preds, gold, classes, ks, snapshot=frozen_dir, detail_k=args.k)
     for k in ks:

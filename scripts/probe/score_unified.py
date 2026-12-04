@@ -413,7 +413,7 @@ def _strict_population(ctx: Ctx) -> None:
     rel = f"{STRICT_OUT_PREFIX}{pid}_{reg.scoring_sha256()[:12]}.json"
     if _out_file(ctx, rel).exists():
         raise EntryRejected("OUT_EXISTS", f"같은 모집단의 엄격 산출({rel})이 이미 있다 — 덮지 않고 시도로 세지 않는다")
-    try:                                 # 기지답 — 영수증 커밋의 픽스처를 지금 채점기로 다시 센다(07번 597행)
+    try:                                 # 기지답 — 영수증 커밋의 픽스처를 지금 채점기로 다시 센다
         ka_raw = blob_at(ctx.repo, rev, KA.FIXTURE_REL)
         ka_sha = KA.known_answer_sha256(ka_raw)
     except (EntryRejected, KA.KnownAnswerError) as exc:

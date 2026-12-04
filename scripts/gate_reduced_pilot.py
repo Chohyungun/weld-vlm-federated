@@ -160,7 +160,7 @@ def cmd_train() -> None:
     )
     wall = time.perf_counter() - t0
 
-    # **가중치를 여기서 저장한다.** `save: False` 는 다섯 칸 공통 고정이라 Ultralytics 가
+    # 가중치를 여기서 저장한다. `save: False` 는 다섯 칸 공통 고정이라 Ultralytics 가
     # 아무것도 안 남긴다(best 체크포인트 금지의 이행). 채점이 읽는 것은 `RoundResult` 를
     # 떨군 이 npz 다 — 다섯 칸이 전부 같은 규약을 쓴다.
     from detection.train_cell import save_cell_weights
@@ -168,8 +168,8 @@ def cmd_train() -> None:
     npz = save_cell_weights(OUT / "weights", "last", res)
     print(f"가중치 저장 → {npz}", flush=True)
 
-    # 8-2(34번 §3-1): `train_round` 는 더 이상 재개 파일을 지우지 않는다. 저장이 끝난
-    # **지금** 지운다 — 남기면 다음 실행이 "예산 완료 체크포인트" 로 거부된다.
+    # 8-2: `train_round` 는 더 이상 재개 파일을 지우지 않는다. 저장이 끝난
+    # 지금 지운다 — 남기면 다음 실행이 "예산 완료 체크포인트" 로 거부된다.
     from detection.resume import clear_resume
 
     clear_resume(OUT / "_resume")
@@ -210,9 +210,9 @@ def cmd_train() -> None:
         raise SystemExit(f"회계 실패 — 이 런은 게이트 판정에 쓸 수 없다: {rep.failures}")
 
 
-# --------------------------------------------------------------------------
+
 # 채점·판정
-# --------------------------------------------------------------------------
+
 
 def _load_yolo(npz_path: Path, class_names, imgsz: int):
     """npz 상태를 **본실험 프로파일 모델**(YOLO11s)에 주입한다.
@@ -291,7 +291,7 @@ def cmd_score() -> None:
 
     gates = apply_run_gates(cell="gate46_score")
 
-    # **imgsz 는 학습과 같아야 한다.** `ScoringParams.IMGSZ` 기본값은 416(파일럿
+    # imgsz 는 학습과 같아야 한다. `ScoringParams.IMGSZ` 기본값은 416(파일럿
     # 프로파일)인데 이 게이트는 본실험 프로파일 640 으로 학습했다. 다른 해상도로 추론하면
     # 그 차이가 곧 게이트 판정의 오차가 된다.
     params = ScoringParams(snapshot=Path(SNAPSHOT_DIR), pilot=OUT, out=OUT,
@@ -321,15 +321,15 @@ def cmd_score() -> None:
 
     yolo = _load_yolo(last, params.class_names, params.imgsz)
     t0 = time.perf_counter()
-    # **묶어서 부른다.** `predict_cell` 은 받은 행 전부의 경로를 한 번에 Ultralytics 에
+    # 묶어서 부른다. `predict_cell` 은 받은 행 전부의 경로를 한 번에 Ultralytics 에
     # 넘기는데, 파일럿 평가셋 653장에서는 문제가 없다가 본실험 평가셋 12,461장에서
-    # 전처리가 통째로 한 텐서가 되어 **36.7GB 할당 시도로 죽는다**(실측).
-    #
+    # 전처리가 통째로 한 텐서가 되어 36.7GB 할당 시도로 죽는다(실측).
+
     #     RuntimeError: DefaultCPUAllocator: not enough memory:
     #                   you tried to allocate 36748984320 bytes
-    #
-    # `evaluation/` 는 D 소관이라 함수를 고치지 않고 **같은 함수를 나눠 부른다** —
-    # 추론 경로는 여전히 하나다. D 가 본실험 전에 내부 청킹을 넣어야 한다(82번 보고).
+
+    # `evaluation/` 는 D 소관이라 함수를 고치지 않고 같은 함수를 나눠 부른다 —
+    # 추론 경로는 여전히 하나다. D 가 본실험 전에 내부 청킹을 넣어야 한다.
     preds = []
     for i in range(0, len(rows), PREDICT_CHUNK):
         part = rows[i:i + PREDICT_CHUNK]
@@ -387,9 +387,9 @@ def _verdict_from(preds, rows, gold, eval_ids, params, classes, gates) -> None:
     normals = [i for i in gold_codes if not gold_codes[i]]
     far = (sum(1 for i in normals if pred_codes.get(i)) / len(normals)) if normals else float("nan")
 
-    # 기준 3 — 출처별 FPR 격차. **값만 기록한다**(명세가 이 시점 판정을 금지한다).
-    #
-    # 축은 `manifest.source`(데이터셋 출처, 전부 aihub71761)가 아니라 **`tiles.provenance`**
+    # 기준 3 — 출처별 FPR 격차. 값만 기록한다(명세가 이 시점 판정을 금지한다).
+
+    # 축은 `manifest.source`(데이터셋 출처, 전부 aihub71761)가 아니라 `tiles.provenance`
     # (N-crop / N-tile / N-band)다. 40번이 말한 "크롭 출신 정상 대 타일 출신 정상"이
     # 이 축이고, 함정표 #11(결함/정상 이미지 규격 지름길)이 겨냥하는 것도 여기다.
     from data.manifest_io import load_snapshot
@@ -514,7 +514,7 @@ def cmd_status() -> None:
         p = OUT / name
         print(f"{'O' if p.exists() else 'X'} {p}")
     # 조기 종료 부재의 실질 증거는 `results.csv` 행 수다. 재개한 런은 행이 조각으로 갈리므로
-    # **보존 조각을 합친 뒤** 세야 한다(8-1). 병합은 읽기 전용이다.
+    # 보존 조각을 합친 뒤 세야 한다(8-1). 병합은 읽기 전용이다.
     run_dir = OUT / "run" / "r000_c0"
     csv = run_dir / "results.csv"
     frags = []

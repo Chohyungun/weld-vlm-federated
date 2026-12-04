@@ -176,9 +176,9 @@ def band_inside(lab: VtLabel, p: VtPlan, cfg: dict) -> bool | None:
     return p.box[1] <= min(ys) and max(ys) <= p.box[3]
 
 
-# ------------------------------------------------------------------------------------------
+
 # 다시 인코딩
-# ------------------------------------------------------------------------------------------
+
 def encode(raw: bytes, p: VtPlan, cfg: dict) -> tuple[bytes, dict]:
     """원천 바이트 하나를 계획대로 다시 인코딩한다. 반환값은 (JPEG 바이트, 기록)."""
     e = cfg["encode"]

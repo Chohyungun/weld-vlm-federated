@@ -62,7 +62,7 @@ def new_run_id(cell: str, seed: int, stamp: str) -> str:
     return f"{cell}_s{int(seed)}_{stamp}"
 
 
-#: loader 재시드 정책(F01 opt-in)이 켜진 실행의 run_id 접미. **꺼진 실행은 접미가 없다** —
+#: loader 재시드 정책(F01 opt-in)이 켜진 실행의 run_id 접미. 꺼진 실행은 접미가 없다 —
 #: 기존 세 시드의 run_id(`sep_fed_s20260828_main_s1` 꼴)는 한 글자도 바뀌지 않는다(뒤호환).
 POLICY_SUFFIX_RESEED = "_rs1"
 
@@ -82,7 +82,7 @@ def policy_stamp(stamp: str, loader_reseed_per_epoch: bool = False) -> str:
 #: 원장의 소유자를 정하는 필드. 이 넷이 같으면 같은 실행의 원장이다.
 IDENTITY_FIELDS = ("run_id", "seed", "cell", "split_hash")
 
-#: 끝 행의 지표 이름. 최종 어댑터를 내구 저장한 **뒤에** 한 줄을 쓰고, 그 뒤로는 덧붙이지 않는다.
+#: 끝 행의 지표 이름. 최종 어댑터를 내구 저장한 뒤에 한 줄을 쓰고, 그 뒤로는 덧붙이지 않는다.
 #: 채점 쪽은 끝 행이 마지막 데이터 행인 원장만 받는다. 검출 원장에는 끝 행이 없다 — 동작이 바뀌지 않는다.
 END_METRIC = "final_adapter_step"
 
@@ -120,7 +120,7 @@ def read_ledger_identity(path: str | Path) -> dict[str, str] | None:
             if not row or all(not c for c in row):
                 continue
             # 첫 `write` 도중 죽으면 첫 데이터 행이 잘려 있을 수 있다. 신원 4 열이 온전하면
-            # 읽고, 그마저 잘렸으면 **소유자를 모른다**고 크게 실패한다 — KeyError 로 죽거나
+            # 읽고, 그마저 잘렸으면 소유자를 모른다고 크게 실패한다 — KeyError 로 죽거나
             # 빈 신원으로 통과시키면 남의 원장에 append 하는 바로 그 경로가 열린다.
             if len(row) > len(FIELDS):
                 raise ValueError(f"{p}: 원장 행이 스키마보다 길다({len(row)} 열)")
@@ -220,7 +220,7 @@ class AtomicLog:
         self.cell = cell
         self.split_hash = split_hash
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        # 원장 신원 검사(34번 §3-1 8-4): 같은 경로에 **다른 실행**의 행이 있으면 열지 않는다.
+        # 원장 신원 검사: 같은 경로에 다른 실행의 행이 있으면 열지 않는다.
         # 09-05 형 혼입("다른 시도의 회계")을 append 전에 막는다. 같은 run_id 의 재기동은 통과.
         assert_ledger_compatible(self.path, run_id=run_id, seed=seed, cell=cell, split_hash=split_hash)
         self._ensure_header()

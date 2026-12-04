@@ -33,9 +33,9 @@ def has_pilot() -> bool:
     return (PILOT / "SNAPSHOT.sha256").exists()
 
 
-# --------------------------------------------------------------------------------------
+
 # 1. 변조 픽스처 회귀
-# --------------------------------------------------------------------------------------
+
 
 def test_tampered_manifest_is_rejected(tmp_path: Path, has_pilot: bool) -> None:
     """**핵심 회귀.** 이전 판은 이 입력을 경고 없이 읽어 653장을 돌려줬다."""
@@ -73,9 +73,9 @@ def test_missing_snapshot_file_is_rejected(tmp_path: Path, has_pilot: bool) -> N
         eval_set.read_manifest(dst)
 
 
-# --------------------------------------------------------------------------------------
+
 # 2. AST — 우회 경로가 생기는 것을 막는다
-# --------------------------------------------------------------------------------------
+
 
 READER_FUNCS = ("read_manifest", "read_gold")
 
@@ -122,9 +122,9 @@ def test_no_unverified_csv_open_in_scoring_readers() -> None:
     assert not offenders, f"검증 없이 파일을 여는 함수: {offenders}"
 
 
-# --------------------------------------------------------------------------------------
+
 # 3. 양성 대조 — 통제가 채점을 막지 않는다
-# --------------------------------------------------------------------------------------
+
 
 def test_intact_snapshot_still_reads(has_pilot: bool) -> None:
     if not has_pilot:

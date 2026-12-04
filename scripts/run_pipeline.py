@@ -50,7 +50,7 @@ def main() -> int:
     adapter = ADAPTERS[args.source]()
     iso_codes = {k: v.iso_code for k, v in lm.defect_types.items()}
 
-    # --- ① ingest ------------------------------------------------------------------
+    # ① ingest
     print(f"[1/5] ingest — {args.raw_root}/{args.source}")
     records: list[ImageRecord] = []
     rejected = 0
@@ -76,7 +76,7 @@ def main() -> int:
 
     manifest, annotations = records_to_frames(records, lm)
 
-    # --- ② dedup -------------------------------------------------------------------
+    # ② dedup
     print(f"[2/5] dedup — 256bit pHash + 전수 popcount, 임계 {args.phash_threshold}")
     phashes = [compute_phash(resolve_image_path(p, rel_base)) for p in manifest["rel_path"]]
     manifest["phash_hex"] = phashes
@@ -103,7 +103,7 @@ def main() -> int:
               "해소 필수 게이트 (잠금 전 처리)")
         return 1
 
-    # --- ③ split -------------------------------------------------------------------
+    # ③ split
     print("[3/5] split — 평가셋 20% 선분리 → 클라이언트 → val 10%")
     manifest, meta = assign_splits(manifest, iso_codes, args.seed)
     print(f"      split {manifest['split'].value_counts().to_dict()}")
@@ -114,7 +114,7 @@ def main() -> int:
     for line in meta.band_report:
         print(f"      [밴드 보고] {line}")
 
-    # --- ④ 불변식 + 잠금 ------------------------------------------------------------
+    # ④ 불변식 + 잠금
     print("[4/5] 불변식 IV1~IV12")
     violations = check_invariants(
         manifest, annotations, lm, raw_root=rel_base, hash_sample_frac=0.02
@@ -163,7 +163,7 @@ def main() -> int:
     digest = write_snapshot(args.out, manifest, annotations, caps_doc)
     print(f"      snapshot_digest {digest}")
 
-    # --- ⑤ 분포 히트맵 --------------------------------------------------------------
+    # ⑤ 분포 히트맵
     print("[5/5] 분포 히트맵 (원본 클래스 기준)")
     heat = distribution_heatmap(manifest)
     out_csv = args.out / "distribution_heatmap.csv"

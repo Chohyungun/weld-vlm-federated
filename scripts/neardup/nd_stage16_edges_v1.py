@@ -48,7 +48,7 @@ SETS: dict[str, dict[str, list[str]]] = {
 #: 덮지 않는 후보 — 규칙의 입력이 없다
 NOT_COVERED = {"G4_large_shift_cross": "shiftcand_cross.csv"}
 FROZEN_RULE = "stage12_frozen_rule.json"
-EXPECTED_EXPR_SHA256_PREFIX = "79662c2e"        # 재설계 기록(10번 · 11번)이 인용한 얼린 식의 지문 앞자리
+EXPECTED_EXPR_SHA256_PREFIX = "79662c2e"        # 재설계 기록이 인용한 얼린 식의 지문 앞자리
 VARS = ("rd_dx", "rd_dy", "blk_med", "txt_gap", "txt_energy")
 
 

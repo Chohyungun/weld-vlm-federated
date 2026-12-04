@@ -79,7 +79,7 @@ def main() -> int:
             dupe["image_id_꼬리_중복"] += 1
         else:
             j_by_tail[tail] = rec
-        # 상자는 **겹치는 장에서만** 쓴다. 주석과 코드를 맞춘다.
+        # 상자는 겹치는 장에서만 쓴다. 주석과 코드를 맞춘다.
         if oid in by_num:
             bs = []
             for a in (d.get("annotations") or []):
@@ -92,7 +92,7 @@ def main() -> int:
                     dupe["jsonl_상자_값이_정수가_아님"] += 1
             j_boxes[oid] = bs
 
-    # --- 1. 겹치는 장 — **서로 다른 결합 키 둘을 각각 시험한다** ----------------
+    # 1. 겹치는 장 — 서로 다른 결합 키 둘을 각각 시험한다
     # 앞 판은 두 후보가 같은 값을 가리켜 차이가 구조적으로 0 이었다. 이제 키를 갈라 쓴다.
     #   A: jsonl `orig_info_id`     ↔ 매니페스트 image_id 의 숫자부
     #   B: jsonl `image_id` 의 맨 뒤 마디 ↔ 매니페스트 rel_path 의 파일명 어간
@@ -123,7 +123,7 @@ def main() -> int:
         },
     }
 
-    # --- 3. 동결본 기준 포함률 -------------------------------------------------
+    # 3. 동결본 기준 포함률
     got = {i for k in hit_a for i in by_num[k]}
 
     def rate(field):
@@ -139,7 +139,7 @@ def main() -> int:
                     "전체": {"전체": len(man), "jsonl_에_있음": len(got),
                            "포함률": round(len(got) / len(man), 4)}}
 
-    # --- 4. 아카이브 -----------------------------------------------------------
+    # 4. 아카이브
     src = sorted(p.name for p in ZIPS.glob("*.zip")) if ZIPS.exists() else []
     if not src:
         raise SystemExit("우리 원천 아카이브를 하나도 찾지 못했다 — 0건을 '빠진 것 없음' 으로 내지 않는다")
@@ -155,7 +155,7 @@ def main() -> int:
         "jsonl_에만_있는_source_zip": [z for z in seen if z not in expect],
     }
 
-    # --- 5. 결함 주석 수와 상자 -------------------------------------------------
+    # 5. 결함 주석 수와 상자
     want = {i for k in hit_a for i in by_num[k]}
     ann, acct = load_boxes(want)
     cmp_ = Counter()

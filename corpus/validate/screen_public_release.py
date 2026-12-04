@@ -72,17 +72,9 @@ SHINGLE = 40
 
 AIHUB_ID = re.compile(r"aihub\d+\s*:")
 
-#: 로컬 절대경로. **폴더 이름 목록에 기대지 않는다** (09-16 추기). 옛 규칙은 드라이브 다음
-#: 첫 폴더가 `Users`·`Program Files`·이 저장소 이름일 때만 잡아서, 목록 밖 폴더·공유 드라이브·
-#: 이스케이프가 한 겹 남은 경로(문자열에 JSON 이 다시 들어 있는 경우)를 놓쳤다.
-#:
-#: 1. 드라이브 — 문자 하나 + `:` + 구분자 1~2개(`\` · `\\` · `/`) + 폴더 이름의 첫 글자.
-#:    드라이브 문자 앞이 영문자·숫자면 잡지 않는다: `https://` 의 `s:`, YAML 문자열의
-#:    `documents:\n` 같은 것. 시각(`12:30`)·규격 표기(`5817:2014`)는 콜론 앞이 숫자라 애초에 안 걸린다.
-#: 2. UNC — `\\호스트\공유`. 앞이 역슬래시·단어 문자가 아닌 곳에서 역슬래시 2개(한 겹 더 이스케이프된
-#:    4개 포함) + 두 글자 이상 호스트 + 구분자 + 공유 이름. 정규식 조각(`\d+\s`)은 호스트 자리에
-#:    기호가 와서 안 걸린다.
-#: 3. POSIX 사용자 폴더 — `/home/…`·`/Users/…` (옛 갈래 그대로).
+# Local paths: drive prefixes, UNC shares and POSIX home directories.
+# Exclude URL suffixes, escaped YAML newlines, times, standard IDs and regex fragments.
+# Accept one extra escaping layer when JSON is embedded in a string.
 LOCAL_PATH = re.compile(
     r"(?<![A-Za-z0-9])[A-Za-z]:[\\/]{1,2}[^\s\\/:*?\"<>|][^\s:*?\"<>|]*"
     r"|(?<![\\\w])\\\\(?:\\\\)?[\w.$-]{2,}\\{1,2}[\w$][^\s\\/:*?\"<>|]*"
@@ -92,17 +84,17 @@ LOCAL_PATH = re.compile(
 #: 차단 사유. 하나라도 나오면 전환하지 않는다.
 BLOCKING = ("paid_std", "verbatim_source", "aihub_id", "local_path")
 
-#: 기본 제외 — **판정받은 두 스냅샷 디렉터리뿐이다.** 09-18 판정이 "합성" 으로 본 것은 이 둘이고
+#: 기본 제외 — 판정받은 두 스냅샷 디렉터리뿐이다. 09-18 판정이 "합성" 으로 본 것은 이 둘이고
 #: (해시·지각 해시·경로가 전부 생성기 산물, 접두 형식만 같고 값은 실물이 아니다), 판정은 본 범위에만 선다.
-#: `data/mock/` 아래의 다른 경로(안내문 포함)와 나중에 생기는 자료는 **검사 대상이다** — 경로 이름이 mock
+#: `data/mock/` 아래의 다른 경로(안내문 포함)와 나중에 생기는 자료는 검사 대상이다 — 경로 이름이 mock
 #: 이라는 이유만으로 새 자료까지 자동 승인하지 않는다(09-21 추기).
-#: 기본 대상에는 없다. **이 경로를 대상으로 줬을 때만** 작동한다 — 차단 규칙 자체는 그대로다.
+#: 기본 대상에는 없다. 이 경로를 대상으로 줬을 때만 작동한다 — 차단 규칙 자체는 그대로다.
 EXCLUDED_PREFIXES = ("data/mock/mock_aihub_v1", "data/mock/mock_riawelc_v1")
 EXCLUDE_REASON = ("합성 데이터 — 09-18 판정(해시·지각 해시·경로가 전부 생성기 산물이고 출처 접두의 형식만 실물과 같다). "
                   "판정 범위는 두 스냅샷 data/mock/mock_aihub_v1 · data/mock/mock_riawelc_v1 뿐이고, "
                   "그 밖의 data/mock/** 은 판정 밖이라 검사한다")
 
-#: 판정 셋. `clear` 는 **실제로 검사한 문자열이 있을 때만**이다.
+#: 판정 셋. `clear` 는 실제로 검사한 문자열이 있을 때만이다.
 VERDICT_NOTE = {
     "blocked": "차단 사유가 나왔다 — 전환하지 않는다",
     "clear": "검사한 문자열에서 차단 사유가 나오지 않았다",
@@ -216,7 +208,7 @@ def screen(dirs=None, *, excludes: dict[str, str] | None = None) -> dict:
     """
     dirs = TARGET_DIRS if dirs is None else dirs
     excludes = excludes or {}
-    # 원천은 **하나씩** 본다. 합집합의 조각 수와 파일 존재만 보면, 원천 하나가 비어 있어도
+    # 원천은 하나씩 본다. 합집합의 조각 수와 파일 존재만 보면, 원천 하나가 비어 있어도
     # 다른 원천의 조각에 가려 정상 검사로 읽힌다(검토 §23-3).
     sources: list[dict] = []
     shingles: set[str] = set()

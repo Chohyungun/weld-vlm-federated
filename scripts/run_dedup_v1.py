@@ -197,7 +197,7 @@ def stage_apply(manifest, cache: dict[str, str], threshold: int | None) -> int:
     if threshold > THRESHOLD_CAP:
         print(f"!! t={threshold} 가 상한 {THRESHOLD_CAP} 을 넘는다. 총괄 에스컬레이션이다.")
         return 3
-    # 이 단계는 동결 디렉터리에 매니페스트를 쓴다. 동결 후에는 진입에서 막는다 (80번 G11-1).
+    # 이 단계는 동결 디렉터리에 매니페스트를 쓴다. 동결 후에는 진입에서 막는다.
     assert_writable(V1, what="동결 매니페스트 디렉터리")
 
     from data.dedup.phash import build_groups
@@ -224,7 +224,7 @@ def stage_apply(manifest, cache: dict[str, str], threshold: int | None) -> int:
     sub["group_size"] = sub.groupby("group_id")["image_id"].transform("size").astype("Int64")
     sub["phash_hex"] = [cache[i] for i in sub["image_id"]]
 
-    # v0 묶음이 몇 개나 합쳐졌는지. 라벨 문자열 변경이 아니라 **분할 단위의 변화**를 센다.
+    # v0 묶음이 몇 개나 합쳐졌는지. 라벨 문자열 변경이 아니라 분할 단위의 변화를 센다.
     old_to_new: dict[str, set[str]] = {}
     for old_g, new_g in zip(before.values(), res.group_ids, strict=True):
         old_to_new.setdefault(old_g, set()).add(new_g)
@@ -252,7 +252,7 @@ def stage_split(previous) -> int:
     from data.manifest_io import FLOAT_FORMAT, read_annotations, read_manifest
     from data.split.pipeline import assign_splits, distribution_heatmap
 
-    # 최종적으로 manifest.csv 를 덮어쓰는 단계다. 동결 후에는 진입에서 막는다 (80번 G11-1).
+    # 최종적으로 manifest.csv 를 덮어쓰는 단계다. 동결 후에는 진입에서 막는다.
     assert_writable(V1, what="동결 매니페스트 디렉터리")
     try:
         src = legacy_path("manifest_e3.csv")
@@ -303,7 +303,7 @@ def stage_split(previous) -> int:
     for v in violations[:20]:
         print(f"   {v}")
 
-    # 동결 후에는 여기서 멈춘다. 아래가 manifest.csv 를 직접 덮어쓴다 (80번 G11-1).
+    # 동결 후에는 여기서 멈춘다. 아래가 manifest.csv 를 직접 덮어쓴다.
     assert_writable(V1, what="동결 매니페스트 디렉터리")
     (V1 / "attic" / "manifest_pre_e3.csv").write_bytes((V1 / "manifest.csv").read_bytes())
     out = m.sort_values("image_id", kind="stable").reset_index(drop=True)

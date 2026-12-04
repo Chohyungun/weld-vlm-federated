@@ -60,7 +60,7 @@ os.environ.setdefault("TORCHDYNAMO_DISABLE", "1")
 
 REPO = Path(__file__).resolve().parents[2]
 PILOT_CSV = REPO / "corpus/rules/limits_v0_pilot.csv"
-#: 지난 판본이 남긴 자리. **기본값이 아니다** — `cycle_pilot` 도 `cycle_pilot_v2` 도
+#: 지난 판본이 남긴 자리. 기본값이 아니다 — `cycle_pilot` 도 `cycle_pilot_v2` 도
 #: 이미 봉인돼 있어서 기본값으로 두면 인자 없는 실행이 봉인본을 지운다. `--out` 은 필수다.
 LEGACY_OUT_DIRS = (REPO / "corpus/generate/cycle_pilot",
                    REPO / "corpus/generate/cycle_pilot_v2")
@@ -114,7 +114,7 @@ def defect_names() -> dict[str, str]:
     return out
 
 
-# (b2) 조치 축의 근거. IACS Rec.47(무료 공개)의 보수 지침 중 **치수 임계값이 붙지 않은**
+# (b2) 조치 축의 근거. IACS Rec.47(무료 공개)의 보수 지침 중 치수 임계값이 붙지 않은
 # 항목만 옮겼다. 치수가 붙은 항목(언더컷 D값 등)은 치수 판정을 부르므로 제외했다.
 REMEDY_TABLE = [
     {"topic": "아크 스트라이크", "source_ref": "IACS Rec.47", "inspection_method": "VT",
@@ -161,7 +161,7 @@ def build_clause_records(n: int, verdict_mode: str, seed: int = SKELETON_SEED) -
     for sk in sks:
         rec = sk.model_dump(mode="json")
         if gate:
-            # §4-7 게이트는 **직렬화**에서 건다. judge 계산은 이미 끝났고 값만 내린다.
+            # §4-7 게이트는 직렬화에서 건다. judge 계산은 이미 끝났고 값만 내린다.
             rec["verdict"] = None
             rec["margin"] = None
             rec["verdict_type"] = None
@@ -182,8 +182,8 @@ def build_remedy_records(n: int) -> list[dict]:
 
 
 # ------------------------------------------------------------------ 프롬프트
-#
-# 생성도 판정도 `render_basis` 가 낸 **같은 [자료]** 를 싣는다 (G4-1). 필드를 빼거나
+
+# 생성도 판정도 `render_basis` 가 낸 같은 [자료] 를 싣는다 (G4-1). 필드를 빼거나
 # 더하려면 `corpus/generate/basis.py` 하나를 고쳐야 하고, 고치면 양쪽이 함께 움직인다.
 
 def _obligations(rec: dict) -> list[str]:
@@ -429,8 +429,8 @@ def run_judge(records: list[dict], batch: int, cand: dict, cfg: dict) -> None:
 
 
 # ------------------------------------------------------------------ 검증
-#
-# **이 파일에 수치·판정어·표준 정규식은 없다.** 전부 정본 호출이다 (G1-1·G1-2).
+
+# 이 파일에 수치·판정어·표준 정규식은 없다. 전부 정본 호출이다 (G1-1·G1-2).
 
 def validate_clause(recs: list[dict], verdict_mode: str) -> Any:
     """(c) 축 0단계(수치 잠금) + 1단계(규칙). 자료는 생성 프롬프트와 같은 것을 넘긴다."""
@@ -540,7 +540,7 @@ def axis_block(name: str, n_in: int, stages: dict, *, validated_by: str,
     교차검증을 거친 값처럼 읽힌 것이 파일럿의 사고였다 (B8).
     """
     key = "pass_rate" if validated_by != "none" else "format_rate"
-    # 마지막으로 **실제로 돈** 단계의 통과 수가 채택 수다. 미실행 단계(`not_run`)를
+    # 마지막으로 실제로 돈 단계의 통과 수가 채택 수다. 미실행 단계(`not_run`)를
     # 그대로 집으면 None 이 종단 통과율의 분자가 된다 (G6-2 의 반대 방향 사고).
     ran = [v for v in stages.values() if v.get("status") == "ran"]
     n_out = ran[-1]["n_pass"] if ran else 0
@@ -682,7 +682,7 @@ def main() -> None:
         recs, qa_recs = payload["recs"], payload["qa_recs"]
         batch = payload.get("batch", batch)
 
-    # ---- 2단계: 다른 계열 판정 (후보 전부, 같은 예산·같은 사고 정책) ----
+    # 2단계: 다른 계열 판정 (후보 전부, 같은 예산·같은 사고 정책)
     clause = [r for r in recs if r["axis"] == AXIS_CLAUSE]
     survivors = [r for r in clause if r.get("stage0_pass") and r.get("stage1_pass")]
     cands = [c for c in cfg["judges"]["candidates"]

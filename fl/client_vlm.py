@@ -113,7 +113,7 @@ def run_client_round(
     # 연합 클라이언트는 목적과 무관하게 고의 중단 변수를 받지 않는다(2판 §1-3 의 연합 ③) — 데몬의 환경을 물려받는다.
     assert_no_fault_env(who="통합형 연합 클라이언트는")
 
-    # 모델 · 페어 · 프롬프트 · 템플릿 · 좌표 규약은 **서버가 내려보낸 값**으로 학습한다(`fl/uni_run_config.py`).
+    # 모델 · 페어 · 프롬프트 · 템플릿 · 좌표 규약은 서버가 내려보낸 값으로 학습한다(`fl/uni_run_config.py`).
     # 빈 값이면 파일럿 기본값이다. 서버가 초기 어댑터를 만든 모델과 여기서 학습하는 모델이 같아야 한다.
     uni = cfg.get("uni") or {}
     if uni.get("train_lists"):
@@ -156,7 +156,7 @@ def run_client_round(
             recipe=_recipe_of(uni),
         )
 
-    # G2-5 — 주입이 **서버가 보낸 것과** 같은지 대조한다. 클라이언트끼리 비교하면
+    # G2-5 — 주입이 서버가 보낸 것과 같은지 대조한다. 클라이언트끼리 비교하면
     # 셋 모두 no-op 일 때 통과한다.
     if adapter_in is not None and m.get("injected_proof") is not None:
         assert_injected_matches(list(adapter_in), list(canonical_keys),
@@ -210,7 +210,7 @@ def payload_metrics(m: dict[str, Any], *, n_pairs: int, canonical_keys: list[str
         "stopper-true-count": -1.0,
         "init-l2": float(m["init_proof"]["l2"]),
     }
-    # **단위 일치 단언.** 키 충돌·키 개명·구성 순서 어느 사고로든 전송 가중이 감독 토큰
+    # 단위 일치 단언. 키 충돌·키 개명·구성 순서 어느 사고로든 전송 가중이 감독 토큰
     # 총합과 어긋나면 라운드가 여기서 죽는다 — 회계가 거짓 단위를 싣는 것보다 낫다.
     if metrics[WEIGHT_KEY] != tokens or metrics["num-examples"] != float(n_pairs):
         raise AssertionError(

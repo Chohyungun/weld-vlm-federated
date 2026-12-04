@@ -25,10 +25,9 @@ except ModuleNotFoundError as exc:  # pragma: no cover
 from detection.budget_audit import AccountingCell, AccountingMatrix
 from fl.atomic_log import (AtomicLog, RoundTimer, assert_ledger_compatible, new_run_id,
                            policy_stamp)
-from fl.round_wiring import (ALL_CELLS, CANONICAL_KEYS_KEY, FED_CELLS,
-                             SERVER_ROUND_KEY, SMOKE_CELL, WEIGHT_KEY,
+from fl.round_wiring import (ALL_CELLS, CANONICAL_KEYS_KEY, SMOKE_CELL, WEIGHT_KEY,
                              finalize_accounting, make_round_recorder)
-from fl.strategy import METRICS_KEY, RoundFailure, WeldFedAvg
+from fl.strategy import WeldFedAvg
 
 __all__ = ["ROUND_TIMEOUT_MAX", "RoundTimeoutRejected", "app", "build_accounting", "cell_to_client_ids", "round_timeout",
            "start_rounds"]
@@ -119,13 +118,13 @@ def _cell_from_metrics(round_idx: int, m: dict[str, Any]) -> AccountingCell:
         loader_seed=(None if int(m.get("loader-seed", -1)) < 0 else int(m["loader-seed"])),
         profile=str(m.get("profile", "")),
         # 조기 종료 계측을 클라이언트 실측에서 받는다. -1 은 "계측 없음"이라 None 으로
-        # 옮긴다 — 0 으로 접으면 재지 않은 셀이 통과한다(74번 감사 P9).
+        # 옮긴다 — 0 으로 접으면 재지 않은 셀이 통과한다.
         stopper_class=str(m.get("stopper-class", "")),
         stopper_true_count=(None if float(m.get("stopper-true-count", -1)) < 0
                             else int(m["stopper-true-count"])),
         stopper_calls=(None if m.get("stopper-calls") is None
                        else int(float(m["stopper-calls"]))),
-        # 판정 2 — 실제 집계 가중은 **가중 키**에서 읽는다. "num-examples" 는 의미 키
+        # 판정 2 — 실제 집계 가중은 가중 키에서 읽는다. "num-examples" 는 의미 키
         # (표본/페어 수)라 여기서 읽으면 85번 ① 의 거짓 단위가 재발한다.
         fedavg_weight=(float(m[WEIGHT_KEY]) if m.get(WEIGHT_KEY) is not None else None),
         fedavg_weight_unit=str(m.get("weight-unit", "")),
@@ -168,18 +167,18 @@ def main(grid: "Grid", context: "Context") -> None:
             "# 인용 금지\n\n배선 스모크(`SMOKE_CELL`) 산출물이다. 더미 2텐서로 돌았고 "
             "학습이 일어나지 않았다. 실험 결과가 아니다.\n", encoding="utf-8")
     # 34번 §3-1 8-4 — 난수 정책(F01 opt-in)은 run_id 의 stamp 에 접미(`_rs1`)로 새기고, 같은
-    # out_dir 에 **다른 실행**의 원장이 있으면 초기 가중치를 읽기 전에 거부한다. 정책이 꺼진
+    # out_dir 에 다른 실행의 원장이 있으면 초기 가중치를 읽기 전에 거부한다. 정책이 꺼진
     # 실행(세 시드 본실험)의 run_id 는 한 글자도 바뀌지 않는다(뒤호환, 게이트 조건).
     policy = _loader_policy(cell, cfg)
     base_seed = int(cfg.get("base-seed", 0))
     split_hash = str(cfg.get("split-hash", ""))
-    # stamp 는 **한 번만** 만든다. 구판은 원장 쪽 기본값이 "000000", 클라이언트 쪽이 "" 로 갈려
+    # stamp 는 한 번만 만든다. 구판은 원장 쪽 기본값이 "000000", 클라이언트 쪽이 "" 로 갈려
     # run-stamp 가 빠진 실행에서 원장 run_id 와 재개 신원이 어긋날 수 있었다.
     stamp = policy_stamp(str(cfg.get("run-stamp", "000000")), policy)
     run_id = new_run_id(cell, base_seed, stamp)
     uni_run = None
     if cell == "uni_fed":
-        # 통합형은 **가드가 먼저다**(2판 §1-4) — 중단 변수 → 필수 키 → 목적 · 계획 → 루트 → 본실험 설정 대조를
+        # 통합형은 가드가 먼저다(2판 §1-4) — 중단 변수 → 필수 키 → 목적 · 계획 → 루트 → 본실험 설정 대조를
         # `UniFedRun` 이 원장을 보기 전에 한다. 그 뒤 원장 신원과 신선도(같은 원장에 이어 쓰지 않는다)를 보고,
         # 그 뒤에야 초기 어댑터를 읽는다. meta 의 경로 기록은 resolve 전의 경로로 한다(2판 §5-1).
         from fl.uni_fed import UniFedRun
@@ -188,7 +187,7 @@ def main(grid: "Grid", context: "Context") -> None:
                             run_id=run_id, base_seed=base_seed, split_hash=split_hash, num_rounds=num_rounds,
                             local_epochs=local_epochs, total_epochs=total_epochs,
                             client_tags=_as_list(cfg.get("client-tags", ["C1", "C2", "C3"])))
-    # `LedgerIdentityMismatch`(ValueError)를 **그대로** 올린다. `SystemExit` 로 감싸면 flwr 의
+    # `LedgerIdentityMismatch`(ValueError)를 그대로 올린다. `SystemExit` 로 감싸면 flwr 의
     # 두 서버 런타임(`except Exception`)이 받지 못해 SuperLink 는 run 을 FAILED 로 못 적고
     # 인프로세스 시뮬레이션은 성공으로 끝난다(예외 docstring 에 근거).
     assert_ledger_compatible(out_dir / "atomic_log.csv", run_id=run_id, seed=base_seed,
@@ -258,13 +257,13 @@ def main(grid: "Grid", context: "Context") -> None:
             timeout=timeout,
         )
     finally:
-        # **`finally` 여야 한다.** 학습 밖 단계(요약 출력 등)가 죽어도 회계는 디스크에
+        # `finally` 여야 한다. 학습 밖 단계(요약 출력 등)가 죽어도 회계는 디스크에
         # 남아야 한다 — 파일럿에서 정확히 그 순서로 라운드를 날렸다(F1).
         report = finalize_accounting(
             accounting=accounting, atomic=atomic, out_dir=out_dir,
             num_rounds=num_rounds, client_ids=list(client_ids),
         )
-    # 통합형은 감사가 통과한 **뒤에만** 어댑터를 저장하고 원장을 닫는다. 감사에 실패하면 위에서 올라가 여기 오지 않는다.
+    # 통합형은 감사가 통과한 뒤에만 어댑터를 저장하고 원장을 닫는다. 감사에 실패하면 위에서 올라가 여기 오지 않는다.
     if uni_run is not None:
         uni_run.finish(atomic=atomic, report=report)
 
@@ -361,7 +360,7 @@ def _load_initial(cell: str, cfg: Any) -> tuple["ArrayRecord", list[str], dict]:
     elif cell == "uni_fed":
         from vlm.init_adapter import build_initial_adapter
 
-        # 모델은 **통합형 키**(`uni-model`)를 먼저 본다 — 클라이언트가 학습하는 모델과 같아야 한다.
+        # 모델은 통합형 키(`uni-model`)를 먼저 본다 — 클라이언트가 학습하는 모델과 같아야 한다.
         # 비었으면 종전대로 `model` 키를 쓴다(파일럿 재현).
         uni_model = str(cfg.get("uni-model", "") or "")
         arrays, keys, ref = build_initial_adapter(

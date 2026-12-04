@@ -55,9 +55,9 @@ SNAPSHOT = REPO_ROOT / "data/interim/manifest_v1"
 GATE_TOLERANCE = 0.005
 
 
-# ======================================================================================
+
 # 정답·규칙
-# ======================================================================================
+
 
 
 def build_gold(snap, image_ids: Sequence[str]):
@@ -207,17 +207,8 @@ def cell_stats(rows: pd.DataFrame, gold: Mapping[str, Sequence[str]], cell_col: 
     return n_by_cell, pos_by_cell
 
 
-# ======================================================================================
-# 벡터 경로 — 규칙 족을 수백 개 훑으려면 셀별 파이썬 루프로는 끝나지 않는다
-#
-# 위의 dict 판(`cell_stats`·`analytic_macro_f1`·`best_content_free`)은 **읽기 쉬운 정의**로
-# 남겨 두고 검산에만 쓴다. 탐색은 아래 정수 경로로 돈다. 두 경로가 같은 값을 내는지는
-# `--verify-enumeration` 에서 함께 확인한다.
-#
-# 셀 이름을 문자열로 붙이면 factorize 비용이 족마다 붙는다. 축마다 정수 코드를 한 번
-# 만들어 두고 자릿수 조합으로 셀 id 를 만들면 **두 모집단에서 같은 정수가 같은 셀**이 되어
-# 대조도 공짜가 된다.
-# ======================================================================================
+# Integer-coded cells avoid repeated factorization across rule families.
+# --verify-enumeration compares this path with the dict-based reference.
 
 
 class Population:
@@ -334,9 +325,9 @@ def cell_label(cid: int, family, pop: Population) -> str:
     return "|".join(reversed(parts)) if parts else "all"
 
 
-# ======================================================================================
+
 # 규칙 공간 — 화소를 보지 않는 축 다섯
-# ======================================================================================
+
 
 
 @dataclass(frozen=True)
@@ -348,16 +339,16 @@ class Axis:
     pixel_free: bool
 
 
-#: 축 카탈로그. 각 축의 값은 **train+val 에서 뽑은 절단점**으로 이산화한다 —
+#: 축 카탈로그. 각 축의 값은 train+val 에서 뽑은 절단점으로 이산화한다 —
 #: 평가셋 분위수를 쓰면 이산화 자체가 평가셋 유도가 된다(A-2 와 같은 종류의 사고).
 AXES: dict[str, Axis] = {
     "prov": Axis("prov", "출처(N-crop/N-tile/N-band)", True),
     "material": Axis("material", "재질(ST/AL)", True),
     "idq": Axis("idq", "촬영 순서(image_id 분위)", True),
     "gsz": Axis("gsz", "중복 묶음 크기(group_size 분위)", True),
-    # 파일 바이트 크기는 JPEG 압축률이라 **화소에서 파생된 양**이다. 화소를 디코딩하지
+    # 파일 바이트 크기는 JPEG 압축률이라 화소에서 파생된 양이다. 화소를 디코딩하지
     # 않고 얻을 수 있어 "메타데이터"로 보이지만 내용의 함수다. 지시가 포함을 요구했으므로
-    # 넣되, 순수 메타데이터 최댓값과 **분리해서** 보고한다.
+    # 넣되, 순수 메타데이터 최댓값과 분리해서 보고한다.
     "fsz": Axis("fsz", "파일 바이트 크기 분위", False),
 }
 
@@ -367,12 +358,12 @@ GRANULARITY: dict[str, tuple[int | None, ...]] = {
     "material": (None, 2),
     # 분위 수를 사다리로 둔다. 잘게 쪼갤수록 적합 모집단에서는 값이 오르지만 어느 지점부터
     # 이월이 무너진다. 그 꺾이는 지점을 실측으로 찾는 것이 (가) 족 선택의 부산물이다.
-    #
-    # **512 에서 멈추는 이유.** 사다리는 512 까지도 완전히 꺾이지 않는다(실측: prov3xidqK 는
+
+    # 512 에서 멈추는 이유. 사다리는 512 까지도 완전히 꺾이지 않는다(실측: prov3xidqK 는
     # 256→512 에서 처음 내려가지만 idqK 단독은 계속 오른다). 무한정 올릴 수 있는 축이 아니라
     # 멈출 근거가 필요하다 — train+val 49,847장을 512 로 쪼개면 구간당 약 97장이고,
     # 묶음 크기 중앙값이 12 이므로 구간 하나에 취득 묶음이 8개 남는다. 이보다 잘게 쪼개면
-    # 규칙이 "메타데이터 예측기"가 아니라 **묶음 조회표**로 퇴화한다 — 잰 대상이 달라진다.
+    # 규칙이 "메타데이터 예측기"가 아니라 묶음 조회표로 퇴화한다 — 잰 대상이 달라진다.
     # 그래서 묶음이 한 자릿수로 떨어지는 512 를 상한으로 둔다. 이 선택이 결론을 바꾸지는
     # 않는다. 게이트가 도달 불가라는 판단은 이미 K=64(0.897)에서 확정된다.
     "idq": (None, 2, 4, 8, 16, 32, 64, 128, 256, 512),
@@ -417,9 +408,9 @@ def family_name(family: tuple[tuple[str, int], ...]) -> str:
     return "global" if not family else "x".join(f"{ax}{k}" for ax, k in family)
 
 
-# ======================================================================================
+
 # 탐색
-# ======================================================================================
+
 
 
 def search(fit: Population, score: Population, families, min_support: int, tag: str):
@@ -487,9 +478,9 @@ def verify_with_scorer(score: Population, gold_codes, gold_boxes, classes,
                          {i: gold_boxes[i] for i in ids}, classes)
 
 
-# ======================================================================================
+
 # main
-# ======================================================================================
+
 
 
 def _iou(a, b) -> float:
@@ -518,7 +509,7 @@ def main() -> int:
     print(f"동결 스냅샷 {snap.snapshot_id} · 전체 {len(m):,}장 "
           f"({m['split'].value_counts().to_dict()})")
 
-    # --- 파일 바이트 크기. 화소에서 파생된 축이라 따로 표시한다 ---
+    # 파일 바이트 크기. 화소에서 파생된 축이라 따로 표시한다
     sizes = []
     missing = 0
     for rp in m["rel_path"]:
@@ -565,8 +556,8 @@ def main() -> int:
         "rule_space": {},
     }
 
-    # --- 검산 1: 접두사 최적해 대 부분집합 전수 열거 (출처×재질 6셀) ---
-    # --- 검산 2: 정수 벡터 경로 대 dict 정의 경로 ---
+    # 검산 1: 접두사 최적해 대 부분집합 전수 열거 (출처×재질 6셀)
+    # 검산 2: 정수 벡터 경로 대 dict 정의 경로
     # 둘 다 통과해야 아래 값들을 신뢰할 수 있다. 벡터 경로는 빠르라고 있는 것이지
     # 정의를 바꾸라고 있는 게 아니다.
     if args.verify_enumeration:
@@ -592,7 +583,7 @@ def main() -> int:
             print("  !! 세 경로가 갈렸다. 이 판의 모든 값을 신뢰하지 마라")
             return 1
 
-    # --- 검산 3: 74번 감사가 낸 숫자를 재현한다 ---
+    # 검산 3: 74번 감사가 낸 숫자를 재현한다
     # 감사는 `image_id` 4분위로 0.3877, 출처×재질×id4분위(11셀)로 0.5940 을 보고했다.
     # train+val 절단점으로는 그 값이 안 나온다(0.3541 / 0.4912). **감사는 분위 절단점을
     # 평가셋에서 뽑았다** — 그러면 3자리까지 재현된다. 감사가 A-2 로 지적한 것과 같은
@@ -625,13 +616,13 @@ def main() -> int:
 
     fams_all = enumerate_families(include_filesize=True)
 
-    # ------------------------------------------------------------------------------
-    # (가) 족 선택 — train 적합 / val 채점. **평가셋을 열지 않는다.**
-    #
+
+    # (가) 족 선택 — train 적합 / val 채점. 평가셋을 열지 않는다.
+
     # 규칙의 파라미터만 train+val 에서 뽑고 어느 족을 게이트로 삼을지는 eval 최댓값으로
     # 고르면, 고르는 행위 자체가 평가셋 유도가 된다(A-2 와 같은 종류의 사고, 강도만 약하다).
     # 그래서 족은 train→val 로 고르고, 고른 족만 train+val 재적합해서 eval 에서 잰다.
-    # ------------------------------------------------------------------------------
+
     print("\n" + "=" * 86)
     print("(가) 족 선택 — fit_train / score_val (평가셋 미접근)")
     print("=" * 86)
@@ -643,7 +634,7 @@ def main() -> int:
     sel_pixfree = max((r for r in res_transfer if r["pixel_free"]), key=lambda r: r["macro_f1"])
     print(f"\n  선택(전체 축) {sel_any['family']}  ·  선택(화소무관 축만) {sel_pixfree['family']}")
 
-    # --- 분위 사다리: 어느 granularity 에서 이월이 꺾이는지 ---
+    # 분위 사다리: 어느 granularity 에서 이월이 꺾이는지
     ladder = []
     for k in (g for g in GRANULARITY["idq"] if g is not None):
         fam = (("prov", 3), ("idq", k))
@@ -652,9 +643,9 @@ def main() -> int:
     print("  분위 사다리(prov3xidqK, train→val): "
           + " · ".join(f"K={r['idq']} {r['fit_train__score_val']:.4f}" for r in ladder))
 
-    # ------------------------------------------------------------------------------
+
     # (나) 게이트 재료 — 선택된 족을 train+val 재적합, eval 에서 채점
-    # ------------------------------------------------------------------------------
+
     print("\n" + "=" * 86)
     print("(나) fit_trainval / score_eval12461  ← 게이트 재료")
     print("=" * 86)
@@ -674,16 +665,16 @@ def main() -> int:
     print(f"  사후 eval 최댓값(참고, 게이트 아님): {posthoc_max['macro_f1']:.4f} "
           f"({posthoc_max['family']})")
 
-    # ------------------------------------------------------------------------------
+
     # (다) 참고 — eval 에서 적합, eval 에서 채점 (오라클 상한, 게이트 미사용)
-    # ------------------------------------------------------------------------------
+
     print("\n" + "=" * 86)
     print("(다) 오라클 상한 — fit_eval / score_eval12461  ← 평가셋 유도. 게이트에 쓰지 않는다")
     print("=" * 86)
-    # **min_support 를 걸지 않는다.** 이 값의 역할은 "평가셋 정답을 봤다면 어디까지 갔을까"
+    # min_support 를 걸지 않는다. 이 값의 역할은 "평가셋 정답을 봤다면 어디까지 갔을까"
     # 라는 도달 불가 상한이다. 적합 안정성 하한(30)은 적합 모집단 49,847장을 전제로 고른
     # 값이고, eval 12,461장에 그대로 걸면 잘게 쪼갠 족이 통째로 fallback 으로 떨어져
-    # **상한이 게이트보다 낮게 나오는 역전**이 생긴다(실측: idq512 가 0.9285 → 0.7852).
+    # 상한이 게이트보다 낮게 나오는 역전이 생긴다(실측: idq512 가 0.9285 → 0.7852).
     # 상한을 핸디캡 씌워 재면 상한이 아니다.
     res_oracle = search(P_ev, P_ev, fams_all, 1, "fit_eval__score_eval12461")
     print(f"  {'족':38s} {'셀':>5s} {'화소무관':>8s} {'macro_f1':>9s}")
@@ -692,9 +683,9 @@ def main() -> int:
               f"{r['pixel_free']!s:>8s} {r['macro_f1']:9.4f}")
     oracle_pixfree = max((r for r in res_oracle if r["pixel_free"]), key=lambda r: r["macro_f1"])
 
-    # ------------------------------------------------------------------------------
+
     # (라) 등록값 — 단일 채점기로 재산출
-    # ------------------------------------------------------------------------------
+
     print("\n" + "=" * 86)
     print("(라) 등록값 재산출 — evaluation/score.py 단일 채점기")
     print("=" * 86)
@@ -784,9 +775,9 @@ def main() -> int:
         print(f"  !! 통과선({pass_line:.4f})과 사후 상한({posthoc:.4f}) 사이 구간에서는 "
               "'모든 content-free 규칙을 이겼다'고 주장할 수 없다")
 
-    # ------------------------------------------------------------------------------
+
     # (마) 놓침 축 · 위치 축
-    # ------------------------------------------------------------------------------
+
     print("\n=== 놓침 축 ===")
     ids_ev = list(ev["image_id"])
     recs = records_from_rule(ids_ev, dict.fromkeys(ids_ev, "all"), {"all": allc})
@@ -809,7 +800,7 @@ def main() -> int:
     print(f"  GT {int(res['n_gold']):,}개 중 IoU>=0.5 {int(res['n_matched_ge_50']):,} ({ge50*100:.2f}%)")
     print(f"  bbox_iou {res['bbox_iou']:.4f} · 이미지당 최대 IoU 평균 {np.mean(per_image_max):.4f}")
 
-    # ---- 기록 ----
+    # 기록
     report["constants"] = named
     report["constants"]["miss_rate__score_eval12461"] = {
         "trivial_all_positive": round(float(r_all["miss_rate"]), 6),
